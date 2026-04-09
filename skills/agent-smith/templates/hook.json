@@ -1,0 +1,55 @@
+# Hook Template
+
+<!-- TEMPLATE INSTRUCTIONS
+  Hooks let you run shell commands in response to Claude Code lifecycle events.
+  Replace all {{...}} placeholders with your actual values.
+-->
+
+## Configuration
+
+Replace `EVENT_NAME` with one of:
+- **SessionStart** — when a Claude Code session begins
+- **UserPromptSubmit** — when the user submits a prompt
+- **PreToolUse** — before a tool is invoked
+- **PostToolUse** — after a tool completes
+- **Stop** — when Claude finishes responding
+- **SubagentStart** — when a sub-agent is spawned
+- **SubagentStop** — when a sub-agent finishes
+- **PermissionRequest** — when a permission prompt appears
+- **FileChanged** — when a file is modified
+
+Replace `MATCHER` with a tool name regex pattern (for PreToolUse/PostToolUse) or leave empty for all events.
+
+### hooks.json
+
+```json
+{
+  "hooks": {
+    "{{EVENT_NAME}}": [
+      {
+        "matcher": "{{PATTERN_OR_EMPTY}}",
+        "hooks": [
+          {
+            "type": "command",
+            "command": "{{COMMAND_TO_RUN}}"
+          }
+        ]
+      }
+    ]
+  }
+}
+```
+
+## Common Patterns
+
+- **Auto-format on save**: PostToolUse with matcher `Write|Edit`, command runs formatter
+- **Security scan**: PostToolUse with matcher `Write|Edit`, command runs security linter
+- **Session init**: SessionStart with no matcher, command runs setup script
+- **Validation gate**: PreToolUse with matcher `Bash`, command validates the command
+
+## Environment Variables
+
+In plugin hooks, these variables are available at runtime:
+
+- `${CLAUDE_PLUGIN_ROOT}` — path to the plugin installation directory
+- `${CLAUDE_PLUGIN_DATA}` — persistent data directory for the plugin
