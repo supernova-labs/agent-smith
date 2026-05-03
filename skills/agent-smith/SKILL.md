@@ -164,6 +164,7 @@ After creating, consider if the user would benefit from:
 - An agent to support the skill (for heavy exploration tasks)
 - A hook to trigger automation (for format/lint after edits)
 - A script for validation or setup
+- A **plugin dependency** if the new component clearly relies on functionality from another plugin (e.g., reusing an MCP server, agent, or skill that already lives in another installable plugin) — see the Plugin Dependencies section in `plugin-reference.md`
 
 Suggest but don't create unless the user agrees.
 
@@ -243,6 +244,12 @@ Check for these issues:
 - Files on disk not tracked in the index
 - Supporting file references that don't resolve
 
+**Plugin Dependencies** (plugin/marketplace mode only)
+- `dependencies` entries that are bare strings for upstream plugins likely to break across versions — recommend pinning a semver range (e.g., `~2.1.0`)
+- Cross-marketplace dependencies declared without `allowCrossMarketplaceDependenciesOn` on the root marketplace
+- Plugin uses functionality (MCP server, agent, skill) that clearly belongs to another installable plugin but is not declared in `dependencies`
+- For plugins published to a marketplace: verify releases are tagged with the `{plugin-name}--v{version}` convention so version constraints can resolve
+
 **Legacy Format**
 - `commands/` directory detected (should be `skills/`)
 - Missing frontmatter in skill files
@@ -282,11 +289,13 @@ Ask the user (if not clear from $ARGUMENTS):
 3. Create `README.md` skeleton
 4. Initialize `agent-smith-index.json`
 5. Optionally create first skill if user describes one
+6. Ask whether the plugin should declare any **dependencies** on other plugins. If yes, populate `dependencies` in `plugin.json` using the schema in `plugin-reference.md` (prefer pinned semver ranges like `~2.1.0` over bare names for plugins that may break across versions).
 
 **Marketplace setup:**
 1. Create `.claude-plugin/marketplace.json` with name, owner
 2. Create first plugin subdirectory with its own `.claude-plugin/plugin.json`
 3. Initialize `agent-smith-index.json`
+4. If any plugin in this marketplace will depend on plugins from a *different* marketplace, add `allowCrossMarketplaceDependenciesOn` to `marketplace.json` — cross-marketplace deps are blocked by default.
 
 **Project skill layer setup:**
 1. Create `.claude/skills/` directory

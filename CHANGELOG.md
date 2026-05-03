@@ -5,6 +5,15 @@ All notable changes to the Agent Smith plugin will be documented in this file.
 Format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 Versioning follows [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [0.2.0] - 2026-05-03
+
+### Added
+
+- Plugin Dependencies awareness in `plugin-reference.md`: `dependencies` field schema (bare string vs object with `name`/`version`/`marketplace`), semver range examples, cross-marketplace deps with `allowCrossMarketplaceDependenciesOn`, the `{plugin-name}--v{version}` tagging convention and `claude plugin tag`, `claude plugin prune` for orphaned auto-installed deps, and the full error reference (`dependency-unsatisfied`, `dependency-version-unsatisfied`, `range-conflict`, `no-matching-tag`, `cross-marketplace`).
+- Create flow now suggests declaring a plugin dependency when a new component clearly reuses functionality from another installable plugin.
+- Setup flow prompts for `dependencies` during plugin setup and for `allowCrossMarketplaceDependenciesOn` during marketplace setup.
+- Audit flow gains a "Plugin Dependencies" check (unpinned bare-string deps, missing cross-marketplace allowlist, undeclared implicit deps, missing release tags).
+
 ## [0.1.0] - 2026-04-07
 
 ### Added
