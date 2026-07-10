@@ -3,7 +3,7 @@ set -euo pipefail
 
 # validate.sh
 # Purpose: Validate Claude Code skill layer artifacts (skills, agents, plugins, index)
-# Usage: bash scripts/validate.sh [target-dir]
+# Usage: bash skills/agent-smith/scripts/validate.sh [target-dir]
 #        If no target-dir is given, validates the current directory.
 
 SCRIPT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
@@ -13,8 +13,8 @@ TARGET="$(cd "$TARGET" && pwd)"
 ERRORS=0
 WARNINGS=0
 
-error() { echo "  ERROR: $*" >&2; ((ERRORS++)); }
-warn()  { echo "  WARN:  $*"; ((WARNINGS++)); }
+error() { echo "  ERROR: $*" >&2; ERRORS=$((ERRORS+1)); }
+warn()  { echo "  WARN:  $*"; WARNINGS=$((WARNINGS+1)); }
 info()  { echo "  OK:    $*"; }
 section() { echo ""; echo "=== $* ==="; }
 
@@ -138,9 +138,11 @@ for p in d.get('plugins', []):
         full = os.path.join('$(dirname "$(dirname "$manifest")")', src)
         if not os.path.isdir(full):
             print(f'MISSING: {src}', file=sys.stderr)
-" 2>&1 | while read -r line; do
-            error "$manifest: Plugin source path not found: $line"
-        done
+" > /tmp/agent-smith-validate-$$.out 2>&1 || true
+        while read -r line; do
+            [ -n "$line" ] && error "$manifest: Plugin source path not found: $line"
+        done < /tmp/agent-smith-validate-$$.out
+        rm -f /tmp/agent-smith-validate-$$.out
     fi
 }
 
@@ -178,13 +180,15 @@ for comp_type in ['skills', 'agents', 'hooks', 'scripts']:
 for skill in idx.get('components', {}).get('skills', []):
     if not skill.get('description'):
         print(f'WARN: Skill {skill.get(\"name\",\"?\")} has no description', file=sys.stderr)
-" 2>&1 | while read -r line; do
+" > /tmp/agent-smith-validate-$$.out 2>&1 || true
+    while read -r line; do
         if echo "$line" | grep -q '^ERROR:'; then
             error "$(echo "$line" | sed 's/^ERROR: //')"
         elif echo "$line" | grep -q '^WARN:'; then
             warn "$(echo "$line" | sed 's/^WARN: //')"
         fi
-    done
+    done < /tmp/agent-smith-validate-$$.out
+    rm -f /tmp/agent-smith-validate-$$.out
 }
 
 # --- Main ---
@@ -194,16 +198,16 @@ main() {
 
     # Validate skills
     section "Skills"
-    find "$TARGET" -name "SKILL.md" -not -path "*/.claude/*" -not -path "*/node_modules/*" 2>/dev/null | while read -r f; do
+    while read -r f; do
         validate_skill "$f"
-    done
+    done < <(find "$TARGET" -name "SKILL.md" -not -path "*/.claude/*" -not -path "*/node_modules/*" 2>/dev/null)
 
     # Validate agents
     section "Agents"
     if [ -d "$TARGET/agents" ]; then
-        find "$TARGET/agents" -name "*.md" 2>/dev/null | while read -r f; do
+        while read -r f; do
             validate_agent "$f"
-        done
+        done < <(find "$TARGET/agents" -name "*.md" 2>/dev/null)
     else
         echo "  No agents/ directory found (OK)"
     fi
@@ -230,8 +234,10 @@ for p in d.get('plugins', []):
     src = p.get('source', '')
     if isinstance(src, str):
         print(src)
-" 2>/dev/null | while read -r plugin_src; do
-            local plugin_dir="$TARGET/$plugin_src"
+" 2>/dev/null > /tmp/agent-smith-plugins-$$.out || true
+        local plugin_src plugin_dir
+        while read -r plugin_src; do
+            plugin_dir="$TARGET/$plugin_src"
             if [ -d "$plugin_dir" ]; then
                 echo ""
                 echo "  --- Plugin: $(basename "$plugin_dir") ($plugin_dir) ---"
@@ -242,19 +248,20 @@ for p in d.get('plugins', []):
                     error "$(basename "$plugin_dir"): Missing .claude-plugin/plugin.json"
                 fi
                 # Validate skills within plugin
-                find "$plugin_dir" -name "SKILL.md" -not -path "*/node_modules/*" 2>/dev/null | while read -r f; do
+                while read -r f; do
                     validate_skill "$f"
-                done
+                done < <(find "$plugin_dir" -name "SKILL.md" -not -path "*/node_modules/*" 2>/dev/null)
                 # Validate agents within plugin
                 if [ -d "$plugin_dir/agents" ]; then
-                    find "$plugin_dir/agents" -name "*.md" 2>/dev/null | while read -r f; do
+                    while read -r f; do
                         validate_agent "$f"
-                    done
+                    done < <(find "$plugin_dir/agents" -name "*.md" 2>/dev/null)
                 fi
             else
                 error "Plugin source directory not found: $plugin_src"
             fi
-        done
+        done < /tmp/agent-smith-plugins-$$.out
+        rm -f /tmp/agent-smith-plugins-$$.out
     else
         echo "  No marketplace.json found (OK)"
     fi

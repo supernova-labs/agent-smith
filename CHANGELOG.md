@@ -5,6 +5,13 @@ All notable changes to the Agent Smith plugin will be documented in this file.
 Format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 Versioning follows [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [0.2.2] - 2026-07-10
+
+### Fixed
+
+- `validate.sh` died on the first warning: `set -e` aborts on `((WARNINGS++))`, which evaluates to 0 (falsy) when the counter starts at 0. Counters now use `VAR=$((VAR+1))`.
+- Error/warning counters were incremented inside pipeline subshells (`find | while read`), so the final Summary always reported 0/0 and the script could never exit non-zero on real errors. Loops now use process substitution / temp files so counts propagate to the main shell.
+
 ## [0.2.1] - 2026-07-10
 
 ### Fixed
