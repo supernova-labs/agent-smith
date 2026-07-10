@@ -54,7 +54,7 @@ Agent Smith detects the repository context and adapts:
 claude --plugin-dir .
 
 # Run validation
-bash scripts/validate.sh
+bash skills/agent-smith/scripts/validate.sh
 
 # Test in a project
 cd /path/to/project && claude --plugin-dir /path/to/agent-smith

@@ -5,6 +5,12 @@ All notable changes to the Agent Smith plugin will be documented in this file.
 Format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 Versioning follows [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [0.2.1] - 2026-07-10
+
+### Fixed
+
+- Skill is now fully self-contained under `skills/agent-smith/`: reference docs moved to `references/` (`principles.md`, `format-reference.md`, `plugin-reference.md`, `index-schema.md`, `templates/`) and `validate.sh` moved from the repo-root `scripts/` into `skills/agent-smith/scripts/`. Previously, marketplaces that repackaged the skill (e.g. snl-skills-marketplace re-homing docs under `references/`) shipped a SKILL.md pointing at flat paths that no longer existed, and `validate.sh` — referenced as `${CLAUDE_SKILL_DIR}/../../scripts/validate.sh` — was never packaged at all. All `${CLAUDE_SKILL_DIR}` references updated; the skill directory can now be copied verbatim anywhere without breaking.
+
 ## [0.2.0] - 2026-05-03
 
 ### Added
