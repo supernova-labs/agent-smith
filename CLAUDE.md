@@ -15,16 +15,16 @@ Only the plugin contents: `.claude-plugin/`, `skills/`, `scripts/`, and `LICENSE
 ## File structure
 
 - `skills/agent-smith/SKILL.md` — the main skill (the brain)
-- `skills/agent-smith/principles.md` — architecture principles for skill design
-- `skills/agent-smith/format-reference.md` — Agent Skills format spec
-- `skills/agent-smith/plugin-reference.md` — plugin & marketplace structure
-- `skills/agent-smith/index-schema.md` — schema for agent-smith-index.json
-- `skills/agent-smith/templates/` — starter templates for skills, agents, hooks, scripts
-- `scripts/validate.sh` — artifact validation script
+- `skills/agent-smith/references/principles.md` — architecture principles for skill design
+- `skills/agent-smith/references/format-reference.md` — Agent Skills format spec
+- `skills/agent-smith/references/plugin-reference.md` — plugin & marketplace structure
+- `skills/agent-smith/references/index-schema.md` — schema for agent-smith-index.json
+- `skills/agent-smith/references/templates/` — starter templates for skills, agents, hooks, scripts
+- `skills/agent-smith/scripts/validate.sh` — artifact validation script
 
 ## Testing
 
-1. `bash scripts/validate.sh` — runs structural validation on the plugin itself
+1. `bash skills/agent-smith/scripts/validate.sh` — runs structural validation on the plugin itself
 2. `claude --plugin-dir .` — loads the plugin locally for manual testing
 3. Test in a project repo: `/agent-smith create a code review skill`
 4. Test in por-marketplace: `/agent-smith audit`

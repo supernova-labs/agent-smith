@@ -119,17 +119,17 @@ Read the index. If a component with similar purpose already exists:
 
 Read the following supporting files as needed:
 
-- `Read ${CLAUDE_SKILL_DIR}/principles.md` — always load for any creation
-- `Read ${CLAUDE_SKILL_DIR}/format-reference.md` — for skills, agents, hooks format details
-- `Read ${CLAUDE_SKILL_DIR}/plugin-reference.md` — only if creating plugin/marketplace structure
-- `Read ${CLAUDE_SKILL_DIR}/index-schema.md` — for updating the index
+- `Read ${CLAUDE_SKILL_DIR}/references/principles.md` — always load for any creation
+- `Read ${CLAUDE_SKILL_DIR}/references/format-reference.md` — for skills, agents, hooks format details
+- `Read ${CLAUDE_SKILL_DIR}/references/plugin-reference.md` — only if creating plugin/marketplace structure
+- `Read ${CLAUDE_SKILL_DIR}/references/index-schema.md` — for updating the index
 
 ### Load the appropriate template
 
-- Skill: `Read ${CLAUDE_SKILL_DIR}/templates/skill.md`
-- Agent: `Read ${CLAUDE_SKILL_DIR}/templates/agent.md`
-- Hook: `Read ${CLAUDE_SKILL_DIR}/templates/hook.json`
-- Script: `Read ${CLAUDE_SKILL_DIR}/templates/script.sh`
+- Skill: `Read ${CLAUDE_SKILL_DIR}/references/templates/skill.md`
+- Agent: `Read ${CLAUDE_SKILL_DIR}/references/templates/agent.md`
+- Hook: `Read ${CLAUDE_SKILL_DIR}/references/templates/hook.json`
+- Script: `Read ${CLAUDE_SKILL_DIR}/references/templates/script.sh`
 
 ### Generate the component
 
@@ -154,7 +154,7 @@ Ask for confirmation before writing. Apply any feedback the user gives.
 ### Write and validate
 
 1. Write the file(s) to the correct path based on the detected mode
-2. Run validation: `bash ${CLAUDE_SKILL_DIR}/../../scripts/validate.sh <project-root>` where `<project-root>` is the current project's root directory
+2. Run validation: `bash ${CLAUDE_SKILL_DIR}/scripts/validate.sh <project-root>` where `<project-root>` is the current project's root directory
 3. Fix any validation errors
 4. Update the index (see **Index Flow**)
 
@@ -179,7 +179,7 @@ Read the component file and any supporting files.
 
 ### Load principles
 
-`Read ${CLAUDE_SKILL_DIR}/principles.md`
+`Read ${CLAUDE_SKILL_DIR}/references/principles.md`
 
 ### Evaluate
 
@@ -279,7 +279,7 @@ Ask the user (if not clear from $ARGUMENTS):
 
 ### Load references
 
-`Read ${CLAUDE_SKILL_DIR}/plugin-reference.md`
+`Read ${CLAUDE_SKILL_DIR}/references/plugin-reference.md`
 
 ### Create the structure
 
@@ -339,7 +339,7 @@ Apply changes file by file, confirming with the user.
 Run the validation script:
 
 ```
-bash ${CLAUDE_SKILL_DIR}/../../scripts/validate.sh <project-root>
+bash ${CLAUDE_SKILL_DIR}/scripts/validate.sh <project-root>
 ```
 
 Pass the current project's root directory as argument. The script checks:
@@ -372,7 +372,7 @@ If the validation script is not available, perform the checks manually by readin
 
 ### Read the schema
 
-`Read ${CLAUDE_SKILL_DIR}/index-schema.md`
+`Read ${CLAUDE_SKILL_DIR}/references/index-schema.md`
 
 ### Write the index
 
