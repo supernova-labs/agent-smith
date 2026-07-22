@@ -1,0 +1,55 @@
+skills/agent-smith/SKILL.md
+  s_68a310eb3db60a::t_014daafc9dfb66 18-23,35,129,139,155,186,218
+skills/agent-smith/scripts/validate.sh
+  s_68a310eb3db60a::t_c06e09ba62ac7b 1-4
+  s_68a310eb3db60a::t_1a4bf2f2373ce1 5
+CLAUDE.md
+  s_68a310eb3db60a::t_1f9b954d8e4ed1 18-23,25,31
+skills/agent-smith/references/templates/skill.md
+  s_68a310eb3db60a::t_c06e09ba62ac7b 1-33
+skills/agent-smith/references/principles.md
+  s_68a310eb3db60a::t_c06e09ba62ac7b 1-117
+skills/agent-smith/references/templates/hook-claude.json
+  s_68a310eb3db60a::t_c06e09ba62ac7b 1-15
+skills/agent-smith/references/templates/agent-codex.toml
+  s_68a310eb3db60a::t_c06e09ba62ac7b 1-15
+skills/agent-smith/references/index-schema.md
+  s_68a310eb3db60a::t_c06e09ba62ac7b 1-162
+skills/agent-smith/references/templates/agent-cursor.md
+  s_68a310eb3db60a::t_c06e09ba62ac7b 1-18
+skills/agent-smith/references/templates/hook-cursor.json
+  s_68a310eb3db60a::t_c06e09ba62ac7b 1-10
+skills/agent-smith/references/templates/script.sh
+  s_68a310eb3db60a::t_c06e09ba62ac7b 1-25
+skills/agent-smith/references/plugin-reference.md
+  s_68a310eb3db60a::t_c06e09ba62ac7b 1-151
+skills/agent-smith/references/templates/hook-codex.json
+  s_68a310eb3db60a::t_c06e09ba62ac7b 1-15
+skills/agent-smith/references/format-reference.md
+  s_68a310eb3db60a::t_c06e09ba62ac7b 1-121
+CHANGELOG.md
+  s_68a310eb3db60a::t_c06e09ba62ac7b 33-44
+  s_68a310eb3db60a::t_bd5f72d40cfba6 24
+  s_68a310eb3db60a::t_d9ef01d4cf0d04 45
+skills/agent-smith/references/templates/agent-claude.md
+  s_68a310eb3db60a::t_c06e09ba62ac7b 1-18
+README.md
+  s_68a310eb3db60a::t_c06e09ba62ac7b 85
+  s_68a310eb3db60a::t_bd5f72d40cfba6 86
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.6.15",
+  "base_commit_sha": "e940ca208de5b65ce1f5a04d6311d2a52f526b24",
+  "prompts": {},
+  "sessions": {
+    "s_68a310eb3db60a": {
+      "agent_id": {
+        "tool": "codex",
+        "id": "019f895c-1186-7993-a555-2a6ea4e46540",
+        "model": "gpt-5.6-sol"
+      },
+      "human_author": "Luis Novo <lfnovo@gmail.com>"
+    }
+  }
+}
