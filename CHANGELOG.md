@@ -21,7 +21,7 @@ Versioning follows [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
 - Reworked the main skill to remove Claude-only tools, variables, models, and invocation assumptions.
 - Moved detailed topology, format, and adapter knowledge into on-demand references.
-- Replaced the Claude-only validator while retaining `scripts/validate.sh` as the compatible entrypoint.
+- Replaced the Claude-only validator with a self-contained entrypoint under `skills/agent-smith/scripts/validate.sh`.
 - Updated documentation and examples around behavior-based parity rather than duplicated files.
 
 ### Breaking
@@ -29,6 +29,19 @@ Versioning follows [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 - Project skills now use `.agents/skills` as their canonical location.
 - The index moves to `.agent-smith/index.json` and uses schema version 2.0.
 - Shared skill frontmatter is limited to portable Agent Skills fields; harness-only behavior uses adapters.
+
+## [0.2.2] - 2026-07-10
+
+### Fixed
+
+- `validate.sh` died on the first warning: `set -e` aborts on `((WARNINGS++))`, which evaluates to 0 (falsy) when the counter starts at 0. Counters now use `VAR=$((VAR+1))`.
+- Error/warning counters were incremented inside pipeline subshells (`find | while read`), so the final Summary always reported 0/0 and the script could never exit non-zero on real errors. Loops now use process substitution / temp files so counts propagate to the main shell.
+
+## [0.2.1] - 2026-07-10
+
+### Fixed
+
+- Skill is now fully self-contained under `skills/agent-smith/`: reference docs moved to `references/` (`principles.md`, `format-reference.md`, `plugin-reference.md`, `index-schema.md`, `templates/`) and `validate.sh` moved from the repo-root `scripts/` into `skills/agent-smith/scripts/`. Previously, marketplaces that repackaged the skill (e.g. snl-skills-marketplace re-homing docs under `references/`) shipped a SKILL.md pointing at flat paths that no longer existed, and `validate.sh` — referenced as `${CLAUDE_SKILL_DIR}/../../scripts/validate.sh` — was never packaged at all. All `${CLAUDE_SKILL_DIR}` references updated; the skill directory can now be copied verbatim anywhere without breaking.
 
 ## [0.2.0] - 2026-05-03
 

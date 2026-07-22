@@ -15,12 +15,12 @@ Determine the directory containing this `SKILL.md` and call it `SKILL_ROOT`. Res
 
 Use these resources only when relevant:
 
-- Read `principles.md` before creating or reviewing components.
-- Read `format-reference.md` for portable skill metadata.
-- Read `harness-reference.md` before generating an adapter.
-- Read `repository-topologies.md` for detection, symlinks, or migration.
-- Read `plugin-reference.md` for plugins or marketplaces.
-- Read `index-schema.md` before creating or updating the index.
+- Read `references/principles.md` before creating or reviewing components.
+- Read `references/format-reference.md` for portable skill metadata.
+- Read `references/harness-reference.md` before generating an adapter.
+- Read `references/repository-topologies.md` for detection, symlinks, or migration.
+- Read `references/plugin-reference.md` for plugins or marketplaces.
+- Read `references/index-schema.md` before creating or updating the index.
 
 ## 1. Inspect before deciding
 
@@ -32,7 +32,7 @@ Run the deterministic inspector when Python is available:
 python3 "<SKILL_ROOT>/scripts/inspect_repository.py" "<target>" --json
 ```
 
-Otherwise perform the checks in `repository-topologies.md` manually.
+Otherwise perform the checks in `references/repository-topologies.md` manually.
 
 The inspection establishes two independent properties:
 
@@ -126,7 +126,7 @@ Wait for confirmation before structural writes. A confirmation that includes lis
 ### Create a skill
 
 1. Check the index and filesystem for an overlapping capability.
-2. Read `principles.md`, `format-reference.md`, and `templates/skill.md`.
+2. Read `references/principles.md`, `references/format-reference.md`, and `references/templates/skill.md`.
 3. Create the skill in the topology's canonical skill root.
 4. Use only portable frontmatter for a shared skill. Put harness-only behavior in adapters or document a gap.
 5. Keep `SKILL.md` under 500 lines and place detailed material in `references/`, repeated deterministic work in `scripts/`, and output resources in `assets/`.
@@ -136,7 +136,7 @@ Wait for confirmation before structural writes. A confirmation that includes lis
 ### Create an agent or hook
 
 1. Define the logical behavior and required capabilities.
-2. Read `harness-reference.md` and the matching templates.
+2. Read `references/harness-reference.md` and the matching templates under `references/templates/`.
 3. Generate a native adapter for each supported target.
 4. Preserve equivalent intent while translating model, tools, permissions, sandbox, and lifecycle fields.
 5. Record unsupported fields as explicit gaps. Do not silently discard them.
@@ -152,7 +152,7 @@ Wait for confirmation before structural writes. A confirmation that includes lis
 
 ### Set up a plugin
 
-1. Read `plugin-reference.md`.
+1. Read `references/plugin-reference.md`.
 2. Create `skills/` and one native plugin manifest per selected target.
 3. Keep identity fields aligned across manifests.
 4. Add adapter directories only for components the plugin actually contains.
@@ -183,7 +183,7 @@ Wait for confirmation before structural writes. A confirmation that includes lis
 
 ### Migrate
 
-Read `repository-topologies.md` and preview every path change.
+Read `references/repository-topologies.md` and preview every path change.
 
 For Claude project skills moving to `.agents/skills`:
 
@@ -215,7 +215,7 @@ Use `--json` when another tool will consume the result. Fix errors before declar
 
 ### Index
 
-Read `index-schema.md`. Rebuild from the filesystem, retain accepted product decisions, and diff against the existing index. Never preserve a stale path merely because it exists in the old index.
+Read `references/index-schema.md`. Rebuild from the filesystem, retain accepted product decisions, and diff against the existing index. Never preserve a stale path merely because it exists in the old index.
 
 ## 6. Finish and report
 

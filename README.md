@@ -82,8 +82,8 @@ Agent Smith inspects the repository first. It asks for topology and targets in a
 Validate this checkout or another repository:
 
 ```bash
-bash scripts/validate.sh
-bash scripts/validate.sh /path/to/repository
+bash skills/agent-smith/scripts/validate.sh
+bash skills/agent-smith/scripts/validate.sh /path/to/repository
 ```
 
 Machine-readable inspection and validation are also available:

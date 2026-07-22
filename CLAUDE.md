@@ -15,18 +15,20 @@ This repository distributes the same Agent Smith skill to Claude Code, Codex, an
 ## Important paths
 
 - `skills/agent-smith/SKILL.md` — portable workflow
-- `skills/agent-smith/harness-reference.md` — native capability and adapter matrix
-- `skills/agent-smith/repository-topologies.md` — detection, symlinks, and migration
-- `skills/agent-smith/plugin-reference.md` — plugins and marketplaces
-- `skills/agent-smith/index-schema.md` — index schema 2.0
+- `skills/agent-smith/references/principles.md` — architecture principles
+- `skills/agent-smith/references/format-reference.md` — portable Agent Skills format
+- `skills/agent-smith/references/harness-reference.md` — native capability and adapter matrix
+- `skills/agent-smith/references/repository-topologies.md` — detection, symlinks, and migration
+- `skills/agent-smith/references/plugin-reference.md` — plugins and marketplaces
+- `skills/agent-smith/references/index-schema.md` — index schema 2.0
 - `skills/agent-smith/scripts/` — deterministic inspection, migration, and validation
-- `skills/agent-smith/templates/` — portable and harness-specific templates
+- `skills/agent-smith/references/templates/` — portable and harness-specific templates
 - `tests/` — isolated repository fixtures and regression tests
 
 ## Validation
 
 ```bash
-bash scripts/validate.sh
+bash skills/agent-smith/scripts/validate.sh
 python3 -m unittest discover -s tests -v
 ```
 
