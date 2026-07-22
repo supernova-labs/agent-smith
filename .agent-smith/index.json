@@ -1,0 +1,48 @@
+{
+  "schemaVersion": "2.0",
+  "topology": "plugin",
+  "targets": [
+    "claude",
+    "codex",
+    "cursor"
+  ],
+  "canonicalPaths": {
+    "skills": "skills",
+    "index": ".agent-smith/index.json"
+  },
+  "lastUpdated": "2026-07-22T00:00:00Z",
+  "components": [
+    {
+      "id": "skill:agent-smith",
+      "type": "skill",
+      "name": "agent-smith",
+      "canonicalPath": "skills/agent-smith/SKILL.md",
+      "description": "Architect and maintain portable Agent Skills and plugins across Claude Code, Codex, and Cursor"
+    }
+  ],
+  "adapters": [
+    {
+      "componentId": "skill:agent-smith",
+      "harness": "claude",
+      "status": "shared",
+      "path": "skills/agent-smith/SKILL.md",
+      "sourcePath": "skills/agent-smith"
+    },
+    {
+      "componentId": "skill:agent-smith",
+      "harness": "codex",
+      "status": "shared",
+      "path": "skills/agent-smith/SKILL.md",
+      "sourcePath": "skills/agent-smith"
+    },
+    {
+      "componentId": "skill:agent-smith",
+      "harness": "cursor",
+      "status": "shared",
+      "path": "skills/agent-smith/SKILL.md",
+      "sourcePath": "skills/agent-smith"
+    }
+  ],
+  "gaps": [],
+  "marketplaces": []
+}

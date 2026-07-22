@@ -1,0 +1,10 @@
+{
+  "version": 1,
+  "hooks": {
+    "{{CURSOR_EVENT_NAME}}": [
+      {
+        "command": "{{COMMAND}}"
+      }
+    ]
+  }
+}
