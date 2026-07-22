@@ -1,0 +1,58 @@
+agent-smith/.codex-plugin/plugin.json
+  s_68a310eb3db60a::t_eeac2fe041fd21 4
+tests/test_inspect_repository.py
+  s_68a310eb3db60a::t_af672d6bf3e248 10,95-105
+  s_72bb59886c138d::t_ead8fd0dd7b6f2 106
+agent-smith/skills/agent-smith/scripts/inspect_repository.py
+  s_68a310eb3db60a::t_af672d6bf3e248 78-88
+agent-smith/skills/agent-smith/scripts/validate_repository.py
+  s_68a310eb3db60a::t_ee7ca2e79a1623 233-236,259-297
+  s_68a310eb3db60a::t_eeac2fe041fd21 298-299
+agent-smith/.claude-plugin/plugin.json
+  s_68a310eb3db60a::t_eeac2fe041fd21 4
+tests/test_validate_repository.py
+  s_68a310eb3db60a::t_af672d6bf3e248 11
+  s_68a310eb3db60a::t_ee7ca2e79a1623 251-269
+CHANGELOG.md
+  s_68a310eb3db60a::t_91be233ac63df8 8-19,36
+agent-smith/skills/agent-smith/references/plugin-reference.md
+  s_68a310eb3db60a::t_ee7ca2e79a1623 106-115
+agent-smith/.cursor-plugin/plugin.json
+  s_68a310eb3db60a::t_eeac2fe041fd21 5
+.cursor-plugin/marketplace.json
+  s_68a310eb3db60a::t_af672d6bf3e248 1-16
+.agent-smith/index.json
+  s_68a310eb3db60a::t_91be233ac63df8 3,10,13,19-20,29-30,36-37,43-44,48-85
+README.md
+  s_68a310eb3db60a::t_91be233ac63df8 21,24-25,28,32-37,43,72-85,104-105,111-112
+CLAUDE.md
+  s_68a310eb3db60a::t_91be233ac63df8 7-9,11,18-25,31
+.agents/plugins/marketplace.json
+  s_68a310eb3db60a::t_af672d6bf3e248 1-20
+.claude-plugin/marketplace.json
+  s_72bb59886c138d::t_c3d3eb4b0ecffa 1-17
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.6.15",
+  "base_commit_sha": "1b42508409a7e866f417ac3961823f736021d610",
+  "prompts": {},
+  "sessions": {
+    "s_68a310eb3db60a": {
+      "agent_id": {
+        "tool": "codex",
+        "id": "019f895c-1186-7993-a555-2a6ea4e46540",
+        "model": "gpt-5.6-sol"
+      },
+      "human_author": "Luis Novo <lfnovo@gmail.com>"
+    },
+    "s_72bb59886c138d": {
+      "agent_id": {
+        "tool": "codex",
+        "id": "019f8638-00c2-7662-b175-3a5876a406bb",
+        "model": "gpt-5.6-sol"
+      },
+      "human_author": "Luis Novo <lfnovo@gmail.com>"
+    }
+  }
+}
