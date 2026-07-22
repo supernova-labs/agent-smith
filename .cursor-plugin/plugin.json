@@ -1,0 +1,13 @@
+{
+  "name": "agent-smith",
+  "displayName": "Agent Smith",
+  "description": "Architect and maintain portable skills, plugins, and agent capability layers for Claude Code, Codex, and Cursor",
+  "version": "1.0.0",
+  "author": {
+    "name": "Luis Novo"
+  },
+  "license": "MIT",
+  "repository": "https://github.com/supernova-labs/agent-smith",
+  "keywords": ["agent-skills", "plugins", "multi-harness"],
+  "skills": "./skills/"
+}

@@ -1,0 +1,15 @@
+name = "{{AGENT_NAME}}"
+description = "{{SELECTION_DESCRIPTION}}"
+developer_instructions = """
+{{DEVELOPER_INSTRUCTIONS}}
+
+Output contract:
+{{OUTPUT_CONTRACT}}
+
+Constraints:
+- {{BOUNDARY_1}}
+- {{BOUNDARY_2}}
+"""
+
+# Add model, model_reasoning_effort, sandbox_mode, MCP servers, or skill config
+# only when required by the logical agent contract.

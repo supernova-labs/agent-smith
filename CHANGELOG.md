@@ -5,6 +5,31 @@ All notable changes to the Agent Smith plugin will be documented in this file.
 Format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 Versioning follows [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [1.0.0] - 2026-07-22
+
+### Added
+
+- Native Claude Code, Codex, and Cursor plugin manifests backed by one shared Agent Smith skill.
+- Deterministic repository inspection for project, plugin, marketplace, and multi-marketplace layouts.
+- `.agents/skills` project canonical source with per-skill Claude symlinks and hash-protected copy fallback.
+- Harness capability reference and native templates for Claude, Codex, and Cursor agents and hooks.
+- `.agent-smith/index.json` schema 2.0 with targets, canonical components, adapters, gaps, and normalized marketplaces.
+- Python validation for manifest identity, portable skills, symlink boundaries, copy drift, index coverage, and marketplace conflicts.
+- Safe index v1 migration preview and write helper.
+
+### Changed
+
+- Reworked the main skill to remove Claude-only tools, variables, models, and invocation assumptions.
+- Moved detailed topology, format, and adapter knowledge into on-demand references.
+- Replaced the Claude-only validator while retaining `scripts/validate.sh` as the compatible entrypoint.
+- Updated documentation and examples around behavior-based parity rather than duplicated files.
+
+### Breaking
+
+- Project skills now use `.agents/skills` as their canonical location.
+- The index moves to `.agent-smith/index.json` and uses schema version 2.0.
+- Shared skill frontmatter is limited to portable Agent Skills fields; harness-only behavior uses adapters.
+
 ## [0.2.0] - 2026-05-03
 
 ### Added

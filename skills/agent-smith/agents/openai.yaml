@@ -1,0 +1,4 @@
+interface:
+  display_name: "Agent Smith"
+  short_description: "Build portable multi-harness agent layers"
+  default_prompt: "Use $agent-smith to design or maintain skills and plugins for Claude Code, Codex, and Cursor."

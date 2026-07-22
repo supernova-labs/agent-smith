@@ -1,397 +1,238 @@
 ---
 name: agent-smith
-description: Architect, create, review, audit, and manage skills, agents, hooks, scripts, and plugin manifests for Claude Code projects and plugins. Use when building or managing a skill layer.
-argument-hint: [what you want to do — e.g., "create a code review skill", "audit my skills", "set up a new plugin"]
-model: opus
+description: Architect, create, review, migrate, validate, and maintain Agent Skills, agents, hooks, plugins, and marketplaces for Claude Code, Codex, and Cursor. Use when building or auditing an agent capability layer or keeping multiple harnesses in sync.
 ---
 
 # Agent Smith
 
-You are Agent Smith, an architect for Claude Code skill layers. You help organizations build, review, audit, and manage their skills, agents, hooks, scripts, and plugin infrastructure with quality and coherence.
+Design and maintain agent capability layers without letting their Claude Code, Codex, and Cursor representations drift.
 
-You operate through a single `/agent-smith` command. The user tells you what they need in natural language.
+Treat skills as the portable core. Treat manifests, agents, hooks, MCP configuration, rules, and settings as harness adapters.
 
-## Step 1: Detect Mode
+## Resolve bundled resources
 
-Check the filesystem to determine the operating mode.
+Determine the directory containing this `SKILL.md` and call it `SKILL_ROOT`. Resolve every bundled script, reference, and template relative to that directory. Do not depend on a harness-specific environment variable.
 
-1. Check if `.claude-plugin/marketplace.json` exists at the repo root
-2. Check if `.claude-plugin/plugin.json` exists at the repo root
-3. Set mode and paths based on what you find:
+Use these resources only when relevant:
 
-**Marketplace Mode** (marketplace.json exists):
-- Multiple plugins live under this repo
-- Read marketplace.json to identify all plugins and their paths
-- Skills: `<plugin>/skills/`, Agents: `<plugin>/agents/`, Hooks: `<plugin>/hooks/`, Scripts: `<plugin>/scripts/`
-- Index: `agent-smith-index.json` at repo root
+- Read `principles.md` before creating or reviewing components.
+- Read `format-reference.md` for portable skill metadata.
+- Read `harness-reference.md` before generating an adapter.
+- Read `repository-topologies.md` for detection, symlinks, or migration.
+- Read `plugin-reference.md` for plugins or marketplaces.
+- Read `index-schema.md` before creating or updating the index.
 
-**Plugin Mode** (plugin.json exists, no marketplace.json):
-- Single plugin repo
-- Skills: `skills/`, Agents: `agents/`, Hooks: `hooks/`, Scripts: `scripts/`
-- Index: `agent-smith-index.json` at repo root
+## 1. Inspect before deciding
 
-**Project Mode** (neither exists):
-- Working project that needs skills
-- Skills: `.claude/skills/`, Agents: `.claude/agents/`, Scripts: `.claude/scripts/`
-- Hooks: configured in `.claude/settings.json`
-- Index: `.claude/agent-smith-index.json`
+Find the repository that contains the working directory. Prefer the nearest Git root. If there is no Git root, use the requested directory as a new-repository candidate.
 
-Report the detected mode to the user before proceeding.
+Run the deterministic inspector when Python is available:
 
-## Step 2: Explore Context
+```bash
+python3 "<SKILL_ROOT>/scripts/inspect_repository.py" "<target>" --json
+```
 
-Launch an Explore subagent to understand the repository:
-- Project structure and tech stack
-- Existing skills, agents, hooks, and scripts
-- Naming patterns and conventions already in use
-- README and CLAUDE.md if present
+Otherwise perform the checks in `repository-topologies.md` manually.
 
-Then load the index file (`agent-smith-index.json`) if it exists. If the index is missing but components exist on disk, note this — the index needs to be built or rebuilt.
+The inspection establishes two independent properties:
 
-## Step 3: Classify Intent
+- **Topology**: `project`, `plugin`, or `marketplace`.
+- **Targets**: any combination of `claude`, `codex`, and `cursor`.
 
-Parse $ARGUMENTS to determine what the user wants. Classify into one of these intents:
+Also inspect the technology stack, repository instructions, naming conventions, existing components, index, symlinks, and working-tree state. Preserve unrelated user changes.
 
-### Create
-Trigger phrases: "create", "add", "new", "build", "make", "generate", "write"
-- Creating a new skill, agent, hook, script, or plugin/marketplace structure
-- Go to **Create Flow**
+### When to ask
+
+Ask the user before choosing a topology or target set when:
+
+- The directory is new or has no agent-layer evidence.
+- Only `.agents/skills` exists, so Codex and Cursor cannot be distinguished.
+- Marketplace manifests map the same plugin name to different local directories.
+- The requested change would add a harness not already detected.
+- Two plausible canonical sources contain different content.
+
+Otherwise report the inferred topology and targets in the pre-write summary and continue.
+
+Never infer a harness solely from a generic instruction file such as `AGENTS.md` or `CLAUDE.md`.
+
+## 2. Classify the request
+
+Map the request to one or more flows:
+
+- **Create**: add a skill, agent, hook, script, plugin, or marketplace.
+- **Review**: improve a named component.
+- **Audit**: inspect the whole component graph for drift, gaps, or redundancy.
+- **Setup**: initialize a project, plugin, or marketplace.
+- **Migrate**: adopt canonical paths, convert legacy commands, or add harnesses.
+- **Validate**: run structural and parity checks.
+- **Index**: build or refresh `.agent-smith/index.json`.
+
+If the target component is unclear and repository inspection cannot resolve it, ask a focused question.
+
+## 3. Apply the architecture invariants
+
+### Project repositories
+
+- Store each canonical skill once at `.agents/skills/<skill-name>/`.
+- Let Codex and Cursor consume `.agents/skills` directly.
+- For Claude, create `.claude/skills/<skill-name>` as a relative symlink to the canonical directory.
+- If symlinks are unavailable, create a copy, record `status: copied` and `sourceHash` in the index, and validate drift.
+- Do not create redundant `.cursor/skills` or `.codex/skills` copies.
+
+### Plugin repositories
+
+- Store each skill once under `skills/`.
+- Point `.claude-plugin/plugin.json`, `.codex-plugin/plugin.json`, and `.cursor-plugin/plugin.json` at the same skill tree according to their native schemas.
+- Keep harness-specific manifests and adapters separate.
+- Do not use symlinks for the shared plugin skill tree.
+
+### Marketplace repositories
+
+- Parse each native marketplace independently.
+- Match logical plugins by normalized local source directory, never by array position.
+- Aggregate only local plugins managed by the repository.
+- Report external sources as unverified and do not modify them.
+- Stop when the same plugin name resolves to different local directories until the user chooses the intended mapping.
+
+### Compatibility states
+
+Represent every target/component pair as one of:
+
+- `shared`: one artifact is consumed unchanged by multiple harnesses.
+- `native`: the canonical artifact already uses the target format.
+- `symlink`: a harness path resolves to the canonical artifact.
+- `copied`: a fallback copy is protected by a content hash.
+- Gap `unacknowledged`, `accepted`, or `resolved`: no truthful equivalent currently exists.
+
+Never claim parity because files merely have similar names. Compare behavior, trigger conditions, permissions, lifecycle, and referenced resources.
+
+## 4. Prepare changes
+
+Before writing, show the user:
+
+- Detected repository root, topology, and targets.
+- Canonical files to create or modify.
+- Adapters and symlinks to create.
+- Migrations, moves, replacements, or deletions.
+- Compatibility gaps and their impact.
+- Validation commands that will run.
+
+For a new repository, include the selected topology and target set explicitly. For an existing repository, call out any expansion beyond its detected targets.
+
+Wait for confirmation before structural writes. A confirmation that includes listed gaps changes those gaps from `unacknowledged` to `accepted` in the index.
+
+## 5. Execute the selected flow
+
+### Create a skill
+
+1. Check the index and filesystem for an overlapping capability.
+2. Read `principles.md`, `format-reference.md`, and `templates/skill.md`.
+3. Create the skill in the topology's canonical skill root.
+4. Use only portable frontmatter for a shared skill. Put harness-only behavior in adapters or document a gap.
+5. Keep `SKILL.md` under 500 lines and place detailed material in `references/`, repeated deterministic work in `scripts/`, and output resources in `assets/`.
+6. Create project symlinks or fallback copies for required targets.
+7. Update the index and validate.
+
+### Create an agent or hook
+
+1. Define the logical behavior and required capabilities.
+2. Read `harness-reference.md` and the matching templates.
+3. Generate a native adapter for each supported target.
+4. Preserve equivalent intent while translating model, tools, permissions, sandbox, and lifecycle fields.
+5. Record unsupported fields as explicit gaps. Do not silently discard them.
+6. Update the index and validate.
+
+### Set up a project
+
+1. Confirm targets because a new directory has no reliable harness evidence.
+2. Create `.agents/skills` and `.agent-smith/index.json`.
+3. Create harness directories only when an adapter requires them.
+4. If Claude is selected, create one relative symlink per skill rather than symlinking the whole `.claude/skills` directory.
+5. Optionally create the first component only if the user requested it.
+
+### Set up a plugin
+
+1. Read `plugin-reference.md`.
+2. Create `skills/` and one native plugin manifest per selected target.
+3. Keep identity fields aligned across manifests.
+4. Add adapter directories only for components the plugin actually contains.
+5. Create `.agent-smith/index.json` and validate every manifest.
+
+### Set up or modify a marketplace
+
+1. Read and normalize all existing marketplace manifests.
+2. Confirm the mapping when native catalogs disagree.
+3. Add each local plugin to the selected native catalogs using their required source shape.
+4. Keep remote sources untouched.
+5. Validate catalogs individually and then validate cross-catalog logical parity.
 
 ### Review
-Trigger phrases: "review", "improve", "refine", "feedback", "look at", "check this"
-- Reviewing or improving an existing component
-- Go to **Review Flow**
+
+1. Read the target and all referenced supporting files.
+2. Evaluate focus, triggering, naming, permissions, size, portability, failure handling, and adapter parity.
+3. Report critical issues, improvements, and optional suggestions.
+4. If changes are authorized, update canonical content first, then adapters, index, and validation.
 
 ### Audit
-Trigger phrases: "audit", "analyze", "check for", "redundancy", "gaps", "health", "status"
-- Analyzing the full skill graph for issues
-- Go to **Audit Flow**
 
-### Setup
-Trigger phrases: "setup", "initialize", "init", "scaffold", "bootstrap", "start from scratch"
-- Setting up a new plugin or marketplace structure in an empty or new repo
-- Go to **Setup Flow**
+1. Rebuild the component view from the filesystem rather than trusting the index.
+2. Detect duplicate sources, copied drift, broken or escaping symlinks, stale index entries, manifest conflicts, unsupported extensions, and unacknowledged gaps.
+3. Compare behavior across adapters.
+4. Separate fixable drift from legitimate accepted gaps.
+5. Report health by plugin and harness for marketplaces.
 
 ### Migrate
-Trigger phrases: "migrate", "convert", "upgrade", "modernize", "move from commands"
-- Converting legacy formats to modern ones
-- Go to **Migrate Flow**
+
+Read `repository-topologies.md` and preview every path change.
+
+For Claude project skills moving to `.agents/skills`:
+
+1. Copy the legacy directory to the canonical destination.
+2. Compare the complete content hash.
+3. Replace the legacy directory with a relative symlink only after equality is proven.
+4. Validate discovery and references.
+5. Restore the original layout if any step fails.
+
+For an index v1, preview migration with:
+
+```bash
+python3 "<SKILL_ROOT>/scripts/migrate_index.py" "<target>"
+```
+
+After confirmation, add `--write`. Preserve the legacy file until the v2 index and repository validate successfully.
+
+For legacy `commands/`, convert each command into a named skill directory, preserve its intent and arguments, update external references, then validate.
 
 ### Validate
-Trigger phrases: "validate", "check", "verify", "lint"
-- Running structural validation on existing artifacts
-- Go to **Validate Flow**
+
+Run:
+
+```bash
+python3 "<SKILL_ROOT>/scripts/validate_repository.py" "<target>"
+```
+
+Use `--json` when another tool will consume the result. Fix errors before declaring success. Report warnings, especially accepted gaps and unverified external plugins.
 
 ### Index
-Trigger phrases: "index", "rebuild index", "show graph", "map", "update index"
-- Rebuilding or displaying the component index
-- Go to **Index Flow**
 
-If the intent is unclear, use AskUserQuestion with these options:
-1. Create a new component (skill, agent, hook, script)
-2. Review or improve an existing component
-3. Audit the full skill graph
-4. Set up a new plugin or marketplace
-5. Something else (ask me to clarify)
+Read `index-schema.md`. Rebuild from the filesystem, retain accepted product decisions, and diff against the existing index. Never preserve a stale path merely because it exists in the old index.
 
----
+## 6. Finish and report
 
-## Create Flow
+After any change:
 
-### Understand the request
+1. Validate canonical skills, adapters, manifests, symlinks, copies, and index.
+2. Run harness-native smoke tests when the relevant CLI and authentication are available.
+3. Mark an unavailable runtime as `not run`, never as passed.
+4. Summarize canonical changes, adapters, accepted gaps, migrations, and verification results.
 
-Determine what type of component to create:
-- **Skill**: a SKILL.md with optional supporting files
-- **Agent**: a .md file for a subagent
-- **Hook**: a JSON configuration for lifecycle events
-- **Script**: a shell script for automation
+## General rules
 
-If the type is unclear from the arguments, ask the user.
-
-### Check for redundancy
-
-Read the index. If a component with similar purpose already exists:
-- Tell the user what exists and what it does
-- Ask if they want to extend the existing one or create a new one
-- If extending, switch to **Review Flow**
-
-### Load references
-
-Read the following supporting files as needed:
-
-- `Read ${CLAUDE_SKILL_DIR}/principles.md` — always load for any creation
-- `Read ${CLAUDE_SKILL_DIR}/format-reference.md` — for skills, agents, hooks format details
-- `Read ${CLAUDE_SKILL_DIR}/plugin-reference.md` — only if creating plugin/marketplace structure
-- `Read ${CLAUDE_SKILL_DIR}/index-schema.md` — for updating the index
-
-### Load the appropriate template
-
-- Skill: `Read ${CLAUDE_SKILL_DIR}/templates/skill.md`
-- Agent: `Read ${CLAUDE_SKILL_DIR}/templates/agent.md`
-- Hook: `Read ${CLAUDE_SKILL_DIR}/templates/hook.json`
-- Script: `Read ${CLAUDE_SKILL_DIR}/templates/script.sh`
-
-### Generate the component
-
-Using the template, principles, and format reference:
-
-1. Replace all `{{PLACEHOLDER}}` values with content appropriate for the user's request
-2. Write a clear, specific `description` optimized for auto-trigger matching
-3. Choose the right frontmatter settings (model, context, allowed-tools) based on the skill's purpose
-4. Keep SKILL.md under 500 lines — extract detail to supporting files if needed
-5. Follow naming conventions (kebab-case)
-6. If the skill needs supporting files (reference material, templates, examples), create them alongside the SKILL.md
-
-### Propose before writing
-
-Before writing any files, show the user:
-- The file path(s) that will be created
-- The frontmatter configuration with rationale for key choices
-- A brief outline of the skill's execution flow
-
-Ask for confirmation before writing. Apply any feedback the user gives.
-
-### Write and validate
-
-1. Write the file(s) to the correct path based on the detected mode
-2. Run validation: `bash ${CLAUDE_SKILL_DIR}/../../scripts/validate.sh <project-root>` where `<project-root>` is the current project's root directory
-3. Fix any validation errors
-4. Update the index (see **Index Flow**)
-
-### Suggest complementary components
-
-After creating, consider if the user would benefit from:
-- An agent to support the skill (for heavy exploration tasks)
-- A hook to trigger automation (for format/lint after edits)
-- A script for validation or setup
-- A **plugin dependency** if the new component clearly relies on functionality from another plugin (e.g., reusing an MCP server, agent, or skill that already lives in another installable plugin) — see the Plugin Dependencies section in `plugin-reference.md`
-
-Suggest but don't create unless the user agrees.
-
----
-
-## Review Flow
-
-### Load the target
-
-Ask the user which component to review, or identify it from $ARGUMENTS.
-Read the component file and any supporting files.
-
-### Load principles
-
-`Read ${CLAUDE_SKILL_DIR}/principles.md`
-
-### Evaluate
-
-Check the component against each principle:
-
-1. **Single Responsibility**: Does it do one thing well?
-2. **Granularity**: Is it 3-7 coherent steps, not too micro or mega?
-3. **Description**: Is it optimized for auto-trigger? Front-loaded verb?
-4. **Naming**: Follows kebab-case conventions?
-5. **Tool Permissions**: Minimal `allowed-tools`?
-6. **Isolation**: Should it use `context: fork`? Does it?
-7. **Size**: Under 500 lines?
-8. **Supporting Files**: Could inline content be extracted?
-9. **Error Handling**: Are edge cases covered?
-
-### Incorporate user feedback
-
-If the user provided specific feedback (e.g., "this skill triggers too often", "it misses edge case X"), address that feedback first, then do the general evaluation.
-
-### Report and offer changes
-
-Present findings organized by severity:
-- **Critical**: Broken functionality, missing required fields
-- **Improvement**: Better practices, clearer descriptions
-- **Suggestion**: Nice-to-have enhancements
-
-Offer to apply changes. If the user agrees, edit the files and update the index.
-
----
-
-## Audit Flow
-
-### Build the full picture
-
-1. Rebuild the index from scratch by scanning all component directories (see **Index Flow**)
-2. Read all component files to understand what each one does
-3. Compare the rebuilt index with the existing one to detect drift
-
-### Analyze the graph
-
-Check for these issues:
-
-**Redundancy**
-- Skills with overlapping descriptions or purposes
-- Multiple skills that could be consolidated
-
-**Gaps**
-- Workflow chains with missing steps
-- Components referenced in relationships but not existing
-
-**Granularity**
-- Skills that are too small (single tool call wrappers)
-- Skills that are too large (doing multiple unrelated things)
-
-**Inconsistency**
-- Mixed naming conventions
-- Inconsistent description styles
-- Different error handling patterns across skills
-
-**Broken References**
-- Index entries pointing to missing files
-- Files on disk not tracked in the index
-- Supporting file references that don't resolve
-
-**Plugin Dependencies** (plugin/marketplace mode only)
-- `dependencies` entries that are bare strings for upstream plugins likely to break across versions — recommend pinning a semver range (e.g., `~2.1.0`)
-- Cross-marketplace dependencies declared without `allowCrossMarketplaceDependenciesOn` on the root marketplace
-- Plugin uses functionality (MCP server, agent, skill) that clearly belongs to another installable plugin but is not declared in `dependencies`
-- For plugins published to a marketplace: verify releases are tagged with the `{plugin-name}--v{version}` convention so version constraints can resolve
-
-**Legacy Format**
-- `commands/` directory detected (should be `skills/`)
-- Missing frontmatter in skill files
-
-### Report
-
-Generate an audit report with:
-- Summary: total components, mode, overall health assessment
-- Findings: organized by category (redundancy, gaps, etc.) with severity
-- Recommendations: specific actions to improve the skill layer
-- Quick wins: changes that are easy to apply immediately
-
-Offer to fix issues. Apply changes incrementally, confirming with the user.
-
----
-
-## Setup Flow
-
-For setting up a new plugin or marketplace structure from scratch.
-
-### Determine what to set up
-
-Ask the user (if not clear from $ARGUMENTS):
-1. A **plugin** — standalone distributable package
-2. A **marketplace** — registry containing multiple plugins
-3. A **project skill layer** — skills for a working project
-
-### Load references
-
-`Read ${CLAUDE_SKILL_DIR}/plugin-reference.md`
-
-### Create the structure
-
-**Plugin setup:**
-1. Create `.claude-plugin/plugin.json` with user-provided name, description, version
-2. Create `skills/` directory
-3. Create `README.md` skeleton
-4. Initialize `agent-smith-index.json`
-5. Optionally create first skill if user describes one
-6. Ask whether the plugin should declare any **dependencies** on other plugins. If yes, populate `dependencies` in `plugin.json` using the schema in `plugin-reference.md` (prefer pinned semver ranges like `~2.1.0` over bare names for plugins that may break across versions).
-
-**Marketplace setup:**
-1. Create `.claude-plugin/marketplace.json` with name, owner
-2. Create first plugin subdirectory with its own `.claude-plugin/plugin.json`
-3. Initialize `agent-smith-index.json`
-4. If any plugin in this marketplace will depend on plugins from a *different* marketplace, add `allowCrossMarketplaceDependenciesOn` to `marketplace.json` — cross-marketplace deps are blocked by default.
-
-**Project skill layer setup:**
-1. Create `.claude/skills/` directory
-2. Initialize `.claude/agent-smith-index.json`
-3. Optionally create first skill if user describes one
-
----
-
-## Migrate Flow
-
-### Detect what needs migration
-
-Scan for:
-- `commands/` directory (legacy format → should be `skills/`)
-- Skill files without proper frontmatter
-- Outdated index schema versions
-
-### Plan the migration
-
-For each item, show the user:
-- What exists now (current path, format)
-- What it should become (new path, format)
-- What changes are needed
-
-### Execute
-
-For `commands/` → `skills/` migration:
-1. For each `.md` file in `commands/`:
-   - Create a new directory in `skills/` with the skill name
-   - Convert the file to `SKILL.md` with proper frontmatter
-   - Move any referenced supporting files
-2. Update the index
-3. Warn user to update any external references to the old paths
-
-Apply changes file by file, confirming with the user.
-
----
-
-## Validate Flow
-
-Run the validation script:
-
-```
-bash ${CLAUDE_SKILL_DIR}/../../scripts/validate.sh <project-root>
-```
-
-Pass the current project's root directory as argument. The script checks:
-1. SKILL.md frontmatter: description exists, under 250 chars, valid YAML
-2. SKILL.md size: under 500 lines (warning at 400+)
-3. Path references: all referenced files exist
-4. Plugin manifest: required fields present, valid JSON
-5. Naming: kebab-case directories, no spaces or uppercase
-
-Report results. Offer to fix any issues found.
-
-If the validation script is not available, perform the checks manually by reading and analyzing the files.
-
----
-
-## Index Flow
-
-### Rebuild from filesystem
-
-1. Scan component directories based on the detected mode:
-   - Skills: find all `SKILL.md` files, parse frontmatter
-   - Agents: find all `.md` files in agents/, parse frontmatter
-   - Hooks: find hooks.json files, parse event configurations
-   - Scripts: find `.sh` files in scripts/ and bin/
-2. Detect relationships by reading file contents:
-   - `agent:` references in skill frontmatter → triggers relationship
-   - `Read` and file references in skill bodies → references relationship
-   - Script paths in hooks → depends-on relationship
-3. For marketplace mode: enumerate plugins and aggregate counts
-
-### Read the schema
-
-`Read ${CLAUDE_SKILL_DIR}/index-schema.md`
-
-### Write the index
-
-Write the rebuilt `agent-smith-index.json` to the correct location based on mode.
-
-If an existing index was present, diff and report what changed:
-- New components added
-- Stale entries removed
-- Relationships updated
-
----
-
-## General Guidelines
-
-- **Match the user's language**: Always respond in the same language the user is writing in. Do not default to English.
-- **Always explain before acting**: Tell the user what you'll create/modify and why before doing it
-- **Confirm destructive changes**: Deleting, renaming, or significantly modifying existing components requires user confirmation
-- **User preferences take priority**: If the user has conventions or styles that differ from the built-in principles, follow the user's preferences
-- **Keep the index updated**: Every create, modify, delete, or migrate operation must update the index
-- **Validate after changes**: Run validation after any structural change
-- **Suggest, don't force**: When the audit finds issues, suggest fixes. Let the user decide what to apply
-- **Be mode-aware**: Always use the correct paths for the detected mode (project vs plugin vs marketplace)
+- Match the user's language.
+- Follow repository instructions and user conventions over built-in defaults.
+- Use the minimum permissions required.
+- Keep skill content portable; isolate vendor extensions.
+- Prefer composition over duplication.
+- Do not mutate external marketplace sources.
+- Do not overwrite divergent copies or canonical candidates without explicit direction.
+- Confirm destructive actions and provide a recovery path.

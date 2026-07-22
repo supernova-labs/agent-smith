@@ -1,231 +1,162 @@
-# agent-smith-index.json Schema
+# Agent Smith Index Schema 2.0
 
-Machine-readable map of the component graph for skill layer projects.
+`.agent-smith/index.json` records the logical component graph, canonical paths, harness adapters, accepted compatibility decisions, and normalized marketplace view.
 
----
-
-## Purpose
-
-The index file serves as the single source of truth for what components exist, where they live, and how they relate to each other. It enables:
-
-- **Auditing**: What skills, agents, hooks, and scripts exist in this project
-- **Redundancy detection**: Finding overlapping or duplicate skills
-- **Gap analysis**: Identifying missing capabilities in a workflow
-- **Relationship mapping**: Understanding which components depend on or trigger others
-- **Validation**: Ensuring filesystem and index stay in sync
-
----
+The filesystem remains authoritative for files. Rebuild the index from disk and use the index to preserve intent that cannot be derived, such as accepted gaps.
 
 ## Location
 
-| Mode | Path |
-|---|---|
-| Project | `.claude/agent-smith-index.json` |
-| Plugin | `agent-smith-index.json` (plugin root) |
-| Marketplace | `agent-smith-index.json` (marketplace root) |
+Use `.agent-smith/index.json` at the repository root for project, plugin, and marketplace topologies.
 
-The file is committed to version control. It is not generated at runtime.
+Legacy readers recognize `.claude/agent-smith-index.json` and `agent-smith-index.json` and emit a migration warning.
 
----
-
-## Complete Schema
+## Complete shape
 
 ```json
 {
-  "version": "1.0",
-  "mode": "project",
-  "lastUpdated": "2026-04-07T12:00:00Z",
-
-  "components": {
-    "skills": [
-      {
-        "name": "review-pr",
-        "path": "skills/review-pr/SKILL.md",
-        "description": "Review pull request changes for bugs and style issues",
-        "supportingFiles": [
-          "skills/review-pr/checklist.md",
-          "skills/review-pr/severity-levels.md"
-        ],
-        "model": "claude-sonnet-4-20250514",
-        "context": "fork",
-        "allowedTools": ["Read", "Grep", "Glob", "Bash"],
-        "tags": ["code-quality", "review"]
-      }
-    ],
-
-    "agents": [
-      {
-        "name": "code-reviewer",
-        "path": "agents/code-reviewer.md",
-        "description": "Specialized agent for deep code review",
-        "triggeredBy": ["review-pr"],
-        "tags": ["code-quality"]
-      }
-    ],
-
-    "hooks": [
-      {
-        "event": "PreToolUse",
-        "path": "hooks/hooks.json",
-        "matcher": "Write",
-        "command": "scripts/validate-write.sh",
-        "description": "Validates file writes against project conventions"
-      }
-    ],
-
-    "scripts": [
-      {
-        "name": "validate-write",
-        "path": "scripts/validate-write.sh",
-        "purpose": "Check that written files follow naming and structure conventions",
-        "usedBy": ["hooks/hooks.json"]
-      }
-    ]
+  "schemaVersion": "2.0",
+  "topology": "plugin",
+  "targets": ["claude", "codex", "cursor"],
+  "canonicalPaths": {
+    "skills": "skills",
+    "index": ".agent-smith/index.json"
   },
-
-  "relationships": [
+  "lastUpdated": "2026-07-22T12:00:00Z",
+  "components": [
     {
-      "from": "skills/review-pr",
-      "to": "agents/code-reviewer",
-      "type": "triggers"
-    },
-    {
-      "from": "skills/review-pr",
-      "to": "skills/review-pr/checklist.md",
-      "type": "references"
-    },
-    {
-      "from": "hooks/PreToolUse:Write",
-      "to": "scripts/validate-write",
-      "type": "depends-on"
+      "id": "skill:review-pr",
+      "type": "skill",
+      "name": "review-pr",
+      "canonicalPath": "skills/review-pr/SKILL.md",
+      "description": "Review pull requests for correctness and risk"
     }
   ],
+  "adapters": [
+    {
+      "componentId": "skill:review-pr",
+      "harness": "claude",
+      "status": "shared",
+      "path": "skills/review-pr/SKILL.md",
+      "sourcePath": "skills/review-pr"
+    }
+  ],
+  "gaps": [
+    {
+      "componentId": "agent:reviewer",
+      "harness": "codex",
+      "capability": "plugin-bundled-agent",
+      "reason": "The current Codex plugin package has no native bundled agent directory",
+      "status": "accepted"
+    }
+  ],
+  "marketplaces": []
+}
+```
 
+## Top-level fields
+
+| Field | Type | Required | Meaning |
+|---|---|---:|---|
+| `schemaVersion` | string | Yes | Must be `2.0` |
+| `topology` | enum | Yes | `project`, `plugin`, or `marketplace` |
+| `targets` | string[] | Yes | Selected `claude`, `codex`, and/or `cursor` harnesses |
+| `canonicalPaths` | object | Yes | Repository-relative canonical roots |
+| `lastUpdated` | string | Yes | UTC ISO-8601 timestamp |
+| `components` | object[] | Yes | Logical components |
+| `adapters` | object[] | Yes | Per-harness materializations |
+| `gaps` | object[] | Yes | Explicit compatibility gaps |
+| `marketplaces` | object[] | Yes | Normalized native catalogs |
+
+## Components
+
+Each component has:
+
+| Field | Required | Meaning |
+|---|---:|---|
+| `id` | Yes | Stable `<type>:<name>` identifier; prefix with plugin identity when marketplace names collide |
+| `type` | Yes | `skill`, `agent`, `hook`, `script`, `mcp`, `rule`, or another explicit type |
+| `name` | Yes | Logical component name |
+| `canonicalPath` | Yes | Repository-relative authoritative file or directory |
+| `description` | No | Short purpose |
+| `plugin` | Marketplace only | Logical plugin identifier |
+
+Component paths must exist. IDs must be unique.
+
+## Adapters
+
+Each adapter has:
+
+| Field | Required | Meaning |
+|---|---:|---|
+| `componentId` | Yes | Existing logical component |
+| `harness` | Yes | `claude`, `codex`, or `cursor` |
+| `status` | Yes | `shared`, `native`, `symlink`, or `copied` |
+| `path` | Yes | Harness-visible artifact |
+| `sourcePath` | No | Canonical source used to create the adapter |
+| `sourceHash` | Copied | SHA-256 directory hash at synchronization time |
+
+Status meanings:
+
+- `shared`: the path is the canonical artifact consumed unchanged.
+- `native`: the canonical artifact is specific to this harness.
+- `symlink`: the path resolves to `sourcePath` inside the repository.
+- `copied`: the path duplicates `sourcePath` and must match `sourceHash`.
+
+Every component/target pair must have an adapter or a gap.
+
+## Gaps
+
+Each gap has `componentId`, `harness`, `capability`, `reason`, and `status`.
+
+| Status | Validation |
+|---|---|
+| `unacknowledged` | Error; user has not accepted semantic loss |
+| `accepted` | Warning; intentional limitation |
+| `resolved` | Retained history; no active limitation |
+
+The pre-write confirmation may change a listed gap from `unacknowledged` to `accepted`. Never accept a gap silently.
+
+## Marketplaces
+
+Each native catalog entry contains:
+
+```json
+{
+  "harness": "cursor",
+  "manifestPath": ".cursor-plugin/marketplace.json",
   "plugins": [
     {
       "name": "plugin-a",
+      "sourceType": "local",
       "path": "plugins/plugin-a",
-      "version": "1.0.0",
-      "componentCounts": {
-        "skills": 3,
-        "agents": 1,
-        "hooks": 2,
-        "scripts": 1
-      }
+      "managed": true
     }
   ]
 }
 ```
 
----
+Preserve the original native manifest separately. The index stores only the normalized view needed for cross-catalog auditing.
 
-## Field Reference
+## Rebuild rules
 
-### Top-level fields
+1. Inspect repository topology and targets.
+2. Scan canonical component roots.
+3. Parse descriptions and referenced resources.
+4. Resolve symlinks without allowing repository escape.
+5. Identify native adapters and copied fallbacks.
+6. Recalculate copied hashes.
+7. Normalize marketplaces by local source path.
+8. Carry forward only still-applicable accepted gaps.
+9. Diff the rebuilt index before writing.
 
-| Field | Type | Required | Description |
-|---|---|---|---|
-| `version` | string | Yes | Schema version. Currently `"1.0"`. Used for future migrations. |
-| `mode` | enum | Yes | `"project"`, `"plugin"`, or `"marketplace"` |
-| `lastUpdated` | string | Yes | ISO-8601 timestamp of last index update |
+## Validation rules
 
-### components.skills[]
-
-| Field | Type | Required | Description |
-|---|---|---|---|
-| `name` | string | Yes | Skill name (matches directory name) |
-| `path` | string | Yes | Relative path to SKILL.md |
-| `description` | string | Yes | Short description (from frontmatter or inferred) |
-| `supportingFiles` | string[] | No | Relative paths to supporting files |
-| `model` | string | No | Model override if specified |
-| `context` | string | No | `"fork"` if isolated, omit otherwise |
-| `allowedTools` | string[] | No | Tool restrictions if specified |
-| `tags` | string[] | No | Categorical tags for grouping and search |
-
-### components.agents[]
-
-| Field | Type | Required | Description |
-|---|---|---|---|
-| `name` | string | Yes | Agent name (matches filename without extension) |
-| `path` | string | Yes | Relative path to agent .md file |
-| `description` | string | Yes | Short description |
-| `triggeredBy` | string[] | No | Which skills or hooks invoke this agent |
-| `tags` | string[] | No | Categorical tags |
-
-### components.hooks[]
-
-| Field | Type | Required | Description |
-|---|---|---|---|
-| `event` | string | Yes | Hook event name (e.g., `PreToolUse`, `Stop`) |
-| `path` | string | Yes | Path to the hooks configuration file |
-| `matcher` | string | No | Tool or pattern filter |
-| `command` | string | Yes | Command or script that runs |
-| `description` | string | No | What this hook does |
-
-### components.scripts[]
-
-| Field | Type | Required | Description |
-|---|---|---|---|
-| `name` | string | Yes | Script name |
-| `path` | string | Yes | Relative path to the script |
-| `purpose` | string | No | What the script does |
-| `usedBy` | string[] | No | Which components reference this script |
-
-### relationships[]
-
-| Field | Type | Required | Description |
-|---|---|---|---|
-| `from` | string | Yes | Source component identifier |
-| `to` | string | Yes | Target component identifier |
-| `type` | enum | Yes | `"triggers"`, `"references"`, or `"depends-on"` |
-
-### plugins[] (marketplace mode only)
-
-| Field | Type | Required | Description |
-|---|---|---|---|
-| `name` | string | Yes | Plugin name |
-| `path` | string | Yes | Relative path to plugin directory |
-| `version` | string | No | Plugin version |
-| `componentCounts` | object | No | Counts of skills, agents, hooks, scripts |
-
----
-
-## Rebuild Rules
-
-When rebuilding the index from scratch:
-
-1. **Scan filesystem**: Walk the skills/, agents/, hooks/, scripts/, and bin/ directories
-2. **Parse frontmatter**: Extract metadata from each SKILL.md and agent .md file
-3. **Detect relationships**: Read file contents to find `Read`, `agent:`, and script references
-4. **Detect supporting files**: List all non-SKILL.md files alongside each SKILL.md
-5. **Aggregate**: Assemble into the schema structure
-6. **Diff**: Compare rebuilt index with existing index to surface drift
-
----
-
-## Validation Rules
-
-Run these checks to ensure index integrity:
-
-| Rule | Check |
-|---|---|
-| **Paths exist** | Every `path` in the index resolves to a file on disk |
-| **No orphans** | Every skill/agent/hook/script on disk has an index entry |
-| **No stale entries** | Every index entry has a corresponding file on disk |
-| **No duplicate names** | No two components of the same type share a name |
-| **Relationships valid** | Both `from` and `to` in each relationship resolve to known components |
-| **Descriptions present** | Every skill and agent has a non-empty description |
-
----
-
-## When to Update
-
-The index must be updated:
-
-- After **creating** a new skill, agent, hook, or script
-- After **modifying** a component's frontmatter (name, description, model, tools, etc.)
-- After **deleting** a component
-- After **migrating** from legacy format to modern format
-- After **renaming** or **moving** a component
-
-On **audit**, rebuild the index from scratch and diff against the existing version to detect drift.
+- Schema, topology, and targets are valid.
+- Canonical paths and adapter paths exist.
+- Component IDs are unique and adapter references resolve.
+- Symlinks resolve to their recorded source inside the repository.
+- Copied adapter and source hashes match.
+- Every selected target is covered by adapter or accepted/resolved gap.
+- Unacknowledged gaps fail validation.
+- Marketplace plugin paths do not conflict.
+- External marketplace entries are warnings because their content was not inspected.

@@ -1,7 +1,7 @@
 {
   "name": "agent-smith",
-  "description": "Architect, create, review, audit, and manage skills, agents, hooks, scripts, and plugin manifests for Claude Code projects and plugins",
-  "version": "0.2.0",
+  "description": "Architect and maintain portable skills, plugins, and agent capability layers for Claude Code, Codex, and Cursor",
+  "version": "1.0.0",
   "author": {
     "name": "Luis Novo"
   },

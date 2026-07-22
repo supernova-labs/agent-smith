@@ -1,0 +1,15 @@
+{
+  "hooks": {
+    "{{EVENT_NAME}}": [
+      {
+        "matcher": "{{MATCHER}}",
+        "hooks": [
+          {
+            "type": "command",
+            "command": "{{COMMAND}}"
+          }
+        ]
+      }
+    ]
+  }
+}

@@ -1,174 +1,117 @@
 # Skill Design Principles
 
-These are the architecture principles that govern well-designed Claude Code skills, agents, and plugins. Apply these when creating, reviewing, or refactoring skill layers.
+Apply these principles when creating, reviewing, or migrating agent capability layers.
 
----
+## Portable core, native edges
 
-## Single Responsibility
+Keep reusable workflow knowledge in an Agent Skills-compatible `SKILL.md`. Put models, tool names, lifecycle hooks, permissions, subagent formats, and distribution metadata in harness-specific adapters.
 
-Each skill does one thing well. A skill should have a clear, focused purpose that you can describe in one sentence.
+A shared file is portable only when every selected harness can interpret its behavior truthfully. Unknown fields being ignored is not evidence of compatibility.
 
-**Test**: "Can you describe what this skill does in one sentence?"
+## One canonical source
 
-If the answer requires "and" to connect two unrelated actions, the skill should be split. A skill named `deploy-and-lint` is a red flag. `deploy` and `lint` are separate concerns.
+Each logical skill has exactly one authoritative directory:
 
-Good: "Reviews Python code for security vulnerabilities."
-Bad: "Reviews code, generates tests, and deploys to staging."
+- Project: `.agents/skills/<name>`
+- Plugin: `skills/<name>`
 
----
+Use relative symlinks for discovery paths where supported. Use copies only as an explicit, hash-protected fallback.
 
-## Appropriate Granularity
+## Single responsibility
 
-Skills should not be too micro (just wrapping a single tool call) or too mega (doing everything). The sweet spot is a coherent workflow with 3-7 logical steps.
+Each skill should express one coherent capability in one sentence. Split unrelated workflows instead of joining them with a broad name.
 
-**Signs the skill is too small**:
-- It is a thin wrapper around one tool call (e.g., a skill that just runs `git status`)
-- It requires no decision-making or orchestration
-- It could be replaced by a one-line alias
+Good: “Review Python changes for security vulnerabilities.”
 
-**Signs the skill is too large**:
-- It needs multiple unrelated arguments to cover its scope
-- Different users invoke it for completely different purposes
-- It regularly exceeds the 500-line rule
-- It contains large blocks of domain knowledge inline
+Bad: “Review code, generate tests, and deploy the application.”
 
-**Right-sized examples**:
-- A skill that discovers project structure, analyzes conventions, and generates a specification
-- A skill that reads a design doc, plans implementation steps, and writes a task list
+## Appropriate granularity
 
----
+A useful skill generally coordinates several meaningful decisions or steps. Avoid both one-command wrappers and monolithic skills that cover unrelated jobs.
 
-## Composition over Duplication
+Extract detailed knowledge to `references/`, repeated deterministic work to `scripts/`, and reusable output material to `assets/`.
 
-Skills should reference shared supporting files rather than copy content. If two skills need the same reference material, extract it to a shared file and load it with `Read`.
+## Trigger quality
 
-```
-# In SKILL.md
-Read ${CLAUDE_SKILL_DIR}/shared-conventions.md
-```
+The description is the primary discovery contract. It should state:
 
-This keeps each skill focused on orchestration while domain knowledge lives in one authoritative place. When the reference material changes, every skill that loads it gets the update automatically.
+- What the skill does.
+- The concrete situations in which it applies.
+- Terms users are likely to use.
 
----
+Keep the description specific enough to avoid unrelated activation.
 
-## Description Optimization
+## Minimal metadata
 
-The `description` field in frontmatter drives auto-trigger matching. Claude uses it to decide whether to invoke a skill when the user's request matches.
+For shared skills, prefer the Agent Skills standard fields:
 
-**Rules**:
-- Front-load the action verb and key use case
-- Be specific and concrete
-- Max 250 characters recommended
-- Include trigger phrases the user might say
+- `name`
+- `description`
+- `license`
+- `compatibility`
+- `metadata`
+- `allowed-tools`
 
-Good: `"Generate unit tests for Python functions using pytest conventions"`
-Bad: `"Testing helper"`
+Use only what is needed. Put vendor-only metadata in native adapter files.
 
-Good: `"Review pull request changes for bugs, style issues, and missing tests"`
-Bad: `"Code reviewer"`
+## Explicit compatibility
 
----
+For each component and target, record whether support is shared, native, symlinked, copied, or a gap. An accepted gap is better than a misleading adapter.
 
-## Naming Conventions
+Compare semantics, not syntax:
 
-- Skills: `kebab-case` directory names (e.g., `review-pr`, `generate-tests`)
-- Agents: `kebab-case` filenames (e.g., `code-reviewer.md`)
-- Directories: `kebab-case` throughout
-- No spaces, no uppercase, no underscores
-- Name should clearly convey what the skill does without reading the description
+- Trigger and invocation behavior
+- Available tools and permissions
+- Isolation and sandbox behavior
+- Lifecycle events
+- Referenced files and environment variables
+- Installation and discovery scope
 
----
+## Safe migrations
 
-## Isolation Strategy
+Migration is a verified transition, not a blind move:
 
-Use `context: fork` for skills that:
-- Do heavy exploration or search across many files
-- Produce large output that would pollute the main conversation
-- Perform analysis that the user only needs the summary of
+1. Copy or generate the destination.
+2. Compare complete content.
+3. Switch discovery paths.
+4. Validate each target.
+5. Remove the old source only when recovery is no longer needed.
 
-Do NOT fork skills that:
-- Create or edit files (the user needs to see the changes in main context)
-- Are simple, short-running operations
-- Need to maintain conversational state with the user
+Never merge divergent candidate sources automatically.
 
----
+## Progressive disclosure
 
-## Minimal Tool Permissions
+Keep the main `SKILL.md` focused on routing and execution. Keep it under 500 lines. Link each optional reference directly from the main skill and state when to read it.
 
-Use `allowed-tools` to restrict what a skill can access. Follow the principle of least privilege.
+Avoid duplicating the same guidance in the main file and references.
 
-- A read-only audit skill should not have `Write` or `Edit` access
-- A documentation skill does not need `Bash` access
-- A search skill does not need `Edit` access
+## Deterministic operations
 
-If a skill needs broad access, question whether it is doing too much.
+Prefer a tested script when repository detection, hashing, migration, or validation must produce the same result across harnesses. Keep judgment-heavy design and review work in instructions.
 
----
+## Least privilege
 
-## The 500-Line Rule
+Grant only the tools, filesystem access, network access, sandbox mode, and lifecycle hooks required by the component. Translate permissions explicitly between harnesses; do not assume similarly named fields are equivalent.
 
-SKILL.md instruction adherence drops noticeably past 500 lines. If your skill is growing beyond this threshold:
+## Index as derived architecture
 
-1. Extract domain knowledge into supporting files (loaded via `Read`)
-2. Extract templates into separate files
-3. Keep SKILL.md focused on orchestration logic and decision flow
+The filesystem is the source of truth for what exists. `.agent-smith/index.json` records the logical graph, adapters, targets, and accepted gaps.
 
----
+Rebuild the index from the filesystem, then preserve only intentional decisions such as accepted gaps. Never use the index to hide missing files or drift.
 
-## Supporting File Pattern
+## User instructions are authoritative
 
-The split is intentional:
-- **SKILL.md**: Flow logic, decision trees, step sequencing, user interaction
-- **Supporting files**: Domain knowledge, templates, reference material, schemas, examples
+Repository instructions and explicit user preferences override these defaults. Report conflicts before acting, especially when they would create duplication or reduce portability.
 
-Supporting files are loaded on-demand with `Read ${CLAUDE_SKILL_DIR}/filename`. They are not preloaded, so the skill only pays the context cost when it actually needs them.
+## Anti-patterns
 
----
-
-## Index as Architecture Documentation
-
-The `agent-smith-index.json` is committed to the repo and serves as a machine-readable map of the component graph. It enables:
-- Auditing what exists and what each component does
-- Detecting redundancy between skills
-- Gap analysis for missing capabilities
-- Understanding relationships between components
-
-Always keep the index updated after any create, modify, or delete operation.
-
----
-
-## User Instructions are Additive
-
-The user may pass additional style guides, conventions, or constraints via arguments or CLAUDE.md. These are additive:
-- Never override user preferences with built-in defaults
-- Merge user conventions with the skill's principles
-- When there is a conflict, user preferences take priority
-
----
-
-## Workflow Chains
-
-When skills form a pipeline (e.g., discover -> design -> plan -> implement):
-- Document the chain in the index via `relationships`
-- Each skill in the chain should be independently useful
-- Each skill should be aware of its position (what comes before, what comes after)
-- Pass state between skills via files, not assumptions about conversation history
-
----
-
-## Anti-Patterns
-
-Avoid these common mistakes:
-
-| Anti-Pattern | Problem | Fix |
+| Anti-pattern | Risk | Preferred approach |
 |---|---|---|
-| Vague description | Skill never auto-triggers | Front-load verbs and specifics |
-| Over-forking | User loses visibility into what happened | Only fork for heavy exploration |
-| Inline domain knowledge | SKILL.md bloats past 500 lines | Extract to supporting files |
-| Missing error handling | Skill fails silently on edge cases | Add explicit checks and fallback paths |
-| Hardcoded paths | Skill breaks in different project structures | Use `${CLAUDE_SKILL_DIR}` and relative references |
-| Duplicate content | Changes in one place missed in another | Use shared supporting files |
-| Too many arguments | Skill is doing too many things | Split into focused skills |
-| No index entry | Skill is invisible to auditing | Always update the index |
-| Overly broad tool access | Security risk, unexpected side effects | Use minimal `allowed-tools` |
-| Ignoring user conventions | Output clashes with project style | Always merge user preferences |
+| Copying the same skill into three directories | Silent drift | Canonical directory plus discovery adapters |
+| Treating all plugin schemas as interchangeable | Invalid packages | Native manifests around shared skills |
+| Inferring targets from `AGENTS.md` alone | False detection | Use manifests and harness directories |
+| Dropping unsupported fields | False parity | Record an explicit gap |
+| Matching marketplace plugins by array position | Cross-wired plugins | Normalize by local source path |
+| Following external marketplace sources | Unexpected mutation | Mark external entries unverified |
+| Hardcoded harness tool names in shared skills | Runtime failure | Describe intent or use adapters |
+| Unverified symlink replacement | Data loss | Copy, hash, switch, validate |
