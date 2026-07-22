@@ -18,23 +18,29 @@ It keeps Agent Skills in one canonical location and surrounds them with native m
 
 ### Claude Code
 
-Install from a configured Claude marketplace, or load a local checkout while developing:
+Add the repository as a marketplace and install Agent Smith:
 
 ```bash
-claude --plugin-dir /path/to/agent-smith
+claude plugin marketplace add supernova-labs/agent-smith
+claude plugin install agent-smith@agent-smith
 ```
 
-Invoke `/agent-smith` or ask Claude to use Agent Smith for a matching task.
+For local development, load the nested plugin package with `claude --plugin-dir /path/to/checkout/agent-smith`. Then invoke `/agent-smith` or ask Claude to use Agent Smith for a matching task.
 
 ### Codex
 
-Add the repository to a Codex marketplace and install the plugin, or add the checkout to a local repository marketplace at `.agents/plugins/marketplace.json`.
+Add the repository as a marketplace and install Agent Smith:
+
+```bash
+codex plugin marketplace add supernova-labs/agent-smith
+codex plugin add agent-smith@agent-smith
+```
 
 After installation, start a new Codex session and invoke `$agent-smith` or ask Codex to design or maintain a skill layer.
 
 ### Cursor
 
-Install the checkout from Cursor's plugin interface or publish the repository through a Cursor marketplace. The native descriptor is `.cursor-plugin/plugin.json`.
+Team and Enterprise admins can import `https://github.com/supernova-labs/agent-smith` under **Dashboard → Settings → Plugins → Team Marketplaces**. The catalog exposes the nested Cursor plugin package.
 
 Ask Cursor to use `agent-smith`, or invoke it from the skill menu when available.
 
@@ -63,7 +69,20 @@ All manifests consume the same `skills/` tree. Agents, hooks, MCP, rules, and se
 
 ### Marketplace
 
-Agent Smith reads Claude, Codex, and Cursor marketplace manifests independently, joins local plugins by normalized source directory, and never mutates external sources.
+This repository is itself a native marketplace for all three harnesses:
+
+```text
+.claude-plugin/marketplace.json
+.agents/plugins/marketplace.json
+.cursor-plugin/marketplace.json
+agent-smith/
+  .claude-plugin/plugin.json
+  .codex-plugin/plugin.json
+  .cursor-plugin/plugin.json
+  skills/agent-smith/SKILL.md
+```
+
+The three catalogs resolve to the same `agent-smith/` package. Within repositories it manages, Agent Smith reads native marketplace manifests independently, joins local plugins by normalized source directory, and never mutates external sources.
 
 ## Usage examples
 
@@ -82,15 +101,15 @@ Agent Smith inspects the repository first. It asks for topology and targets in a
 Validate this checkout or another repository:
 
 ```bash
-bash skills/agent-smith/scripts/validate.sh
-bash skills/agent-smith/scripts/validate.sh /path/to/repository
+bash agent-smith/skills/agent-smith/scripts/validate.sh
+bash agent-smith/skills/agent-smith/scripts/validate.sh /path/to/repository
 ```
 
 Machine-readable inspection and validation are also available:
 
 ```bash
-python3 skills/agent-smith/scripts/inspect_repository.py . --json
-python3 skills/agent-smith/scripts/validate_repository.py . --json
+python3 agent-smith/skills/agent-smith/scripts/inspect_repository.py . --json
+python3 agent-smith/skills/agent-smith/scripts/validate_repository.py . --json
 ```
 
 Run the test suite:

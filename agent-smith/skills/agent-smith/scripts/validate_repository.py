@@ -230,6 +230,10 @@ def validate_manifests(root: Path, inspection: dict[str, Any], report: Report) -
                     plugin_skill_paths.append((manifest["path"], resolved_skills))
         elif not isinstance(data.get("plugins"), list):
             report.error(f"{manifest['path']}: missing plugins array")
+        else:
+            validate_marketplace_shape(
+                str(manifest["harness"]), manifest["path"], data, report
+            )
     if identities:
         names = {item[0] for item in identities}
         versions = {item[1] for item in identities}
@@ -250,6 +254,47 @@ def validate_manifests(root: Path, inspection: dict[str, Any], report: Report) -
             report.warn(
                 f"{plugin['harness']} marketplace plugin {plugin['name']} is external and was not inspected"
             )
+
+
+def validate_marketplace_shape(
+    harness: str, manifest_path: str, data: dict[str, Any], report: Report
+) -> None:
+    if not data.get("name"):
+        report.error(f"{manifest_path}: missing marketplace name")
+    for position, entry in enumerate(data.get("plugins", [])):
+        label = f"{manifest_path}: plugins[{position}]"
+        if not isinstance(entry, dict):
+            report.error(f"{label} must be an object")
+            continue
+        if not entry.get("name"):
+            report.error(f"{label}: missing name")
+        source = entry.get("source")
+        if harness == "codex":
+            if not isinstance(source, dict):
+                report.error(f"{label}: Codex source must be an object")
+            elif source.get("source") == "local":
+                path = source.get("path")
+                if not isinstance(path, str) or not path.startswith("./"):
+                    report.error(f"{label}: local Codex source.path must start with ./")
+            policy = entry.get("policy")
+            if not isinstance(policy, dict):
+                report.error(f"{label}: Codex policy is required")
+            else:
+                if policy.get("installation") not in {
+                    "NOT_AVAILABLE",
+                    "AVAILABLE",
+                    "INSTALLED_BY_DEFAULT",
+                }:
+                    report.error(f"{label}: invalid Codex installation policy")
+                if policy.get("authentication") not in {"ON_INSTALL", "ON_USE"}:
+                    report.error(f"{label}: invalid Codex authentication policy")
+            if not isinstance(entry.get("category"), str):
+                report.error(f"{label}: Codex category is required")
+        elif harness == "cursor":
+            if not isinstance(source, str) or not source:
+                report.error(f"{label}: Cursor source must be a non-empty string")
+        elif not isinstance(source, (str, dict)):
+            report.error(f"{label}: Claude source must be a string or object")
 
 
 def validate_marketplace_plugins(
