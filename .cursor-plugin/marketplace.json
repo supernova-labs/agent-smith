@@ -1,0 +1,16 @@
+{
+  "name": "agent-smith",
+  "owner": {
+    "name": "Supernova Labs"
+  },
+  "metadata": {
+    "description": "Portable agent capability tooling for Claude Code, Codex, and Cursor"
+  },
+  "plugins": [
+    {
+      "name": "agent-smith",
+      "source": "agent-smith",
+      "description": "Architect and maintain portable skills, plugins, and agent capability layers across harnesses"
+    }
+  ]
+}

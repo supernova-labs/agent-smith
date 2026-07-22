@@ -8,7 +8,7 @@ import unittest
 from pathlib import Path
 
 
-SCRIPT_DIR = Path(__file__).parents[1] / "skills/agent-smith/scripts"
+SCRIPT_DIR = Path(__file__).parents[1] / "agent-smith/skills/agent-smith/scripts"
 sys.path.insert(0, str(SCRIPT_DIR))
 
 from migrate_index import migrate_index_data  # noqa: E402
@@ -247,6 +247,25 @@ class ValidateRepositoryTests(unittest.TestCase):
                 write_json(plugin_root / relative, {"name": "demo", "version": "1.0.0"})
             _, report = validate_repository(root)
         self.assertEqual(report.errors, [])
+
+    def test_codex_marketplace_requires_policy_and_category(self) -> None:
+        with tempfile.TemporaryDirectory() as temp:
+            root = Path(temp)
+            write_json(
+                root / ".agents/plugins/marketplace.json",
+                {
+                    "name": "demo",
+                    "plugins": [
+                        {
+                            "name": "demo",
+                            "source": {"source": "local", "path": "./plugins/demo"},
+                        }
+                    ],
+                },
+            )
+            _, report = validate_repository(root)
+        self.assertTrue(any("Codex policy is required" in error for error in report.errors))
+        self.assertTrue(any("Codex category is required" in error for error in report.errors))
 
 
 if __name__ == "__main__":

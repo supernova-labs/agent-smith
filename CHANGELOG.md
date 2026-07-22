@@ -5,6 +5,18 @@ All notable changes to the Agent Smith plugin will be documented in this file.
 Format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 Versioning follows [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [1.0.1] - 2026-07-22
+
+### Fixed
+
+- Added native marketplace catalogs for Claude Code, Codex, and Cursor so `supernova-labs/agent-smith` can be added directly as a marketplace source.
+- Moved the installable plugin into `agent-smith/`, giving every catalog one shared local source while preserving a single canonical skill tree.
+- Added Cursor bare-path marketplace normalization and a regression test for cross-catalog source matching.
+
+### Changed
+
+- Bumped all native plugin manifests to `1.0.1` and updated installation and validation instructions for the marketplace layout.
+
 ## [1.0.0] - 2026-07-22
 
 ### Added
@@ -21,7 +33,7 @@ Versioning follows [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
 - Reworked the main skill to remove Claude-only tools, variables, models, and invocation assumptions.
 - Moved detailed topology, format, and adapter knowledge into on-demand references.
-- Replaced the Claude-only validator with a self-contained entrypoint under `skills/agent-smith/scripts/validate.sh`.
+- Replaced the Claude-only validator with a self-contained entrypoint under the packaged skill's `scripts/validate.sh`.
 - Updated documentation and examples around behavior-based parity rather than duplicated files.
 
 ### Breaking

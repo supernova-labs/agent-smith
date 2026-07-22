@@ -1,22 +1,23 @@
 {
   "schemaVersion": "2.0",
-  "topology": "plugin",
+  "topology": "marketplace",
   "targets": [
     "claude",
     "codex",
     "cursor"
   ],
   "canonicalPaths": {
-    "skills": "skills",
+    "skills": "agent-smith/skills",
     "index": ".agent-smith/index.json"
   },
-  "lastUpdated": "2026-07-22T00:00:00Z",
+  "lastUpdated": "2026-07-22T11:54:02Z",
   "components": [
     {
       "id": "skill:agent-smith",
       "type": "skill",
       "name": "agent-smith",
-      "canonicalPath": "skills/agent-smith/SKILL.md",
+      "plugin": "agent-smith",
+      "canonicalPath": "agent-smith/skills/agent-smith/SKILL.md",
       "description": "Architect and maintain portable Agent Skills and plugins across Claude Code, Codex, and Cursor"
     }
   ],
@@ -25,24 +26,61 @@
       "componentId": "skill:agent-smith",
       "harness": "claude",
       "status": "shared",
-      "path": "skills/agent-smith/SKILL.md",
-      "sourcePath": "skills/agent-smith"
+      "path": "agent-smith/skills/agent-smith/SKILL.md",
+      "sourcePath": "agent-smith/skills/agent-smith"
     },
     {
       "componentId": "skill:agent-smith",
       "harness": "codex",
       "status": "shared",
-      "path": "skills/agent-smith/SKILL.md",
-      "sourcePath": "skills/agent-smith"
+      "path": "agent-smith/skills/agent-smith/SKILL.md",
+      "sourcePath": "agent-smith/skills/agent-smith"
     },
     {
       "componentId": "skill:agent-smith",
       "harness": "cursor",
       "status": "shared",
-      "path": "skills/agent-smith/SKILL.md",
-      "sourcePath": "skills/agent-smith"
+      "path": "agent-smith/skills/agent-smith/SKILL.md",
+      "sourcePath": "agent-smith/skills/agent-smith"
     }
   ],
   "gaps": [],
-  "marketplaces": []
+  "marketplaces": [
+    {
+      "harness": "claude",
+      "manifestPath": ".claude-plugin/marketplace.json",
+      "plugins": [
+        {
+          "name": "agent-smith",
+          "sourceType": "local",
+          "path": "agent-smith",
+          "managed": true
+        }
+      ]
+    },
+    {
+      "harness": "codex",
+      "manifestPath": ".agents/plugins/marketplace.json",
+      "plugins": [
+        {
+          "name": "agent-smith",
+          "sourceType": "local",
+          "path": "agent-smith",
+          "managed": true
+        }
+      ]
+    },
+    {
+      "harness": "cursor",
+      "manifestPath": ".cursor-plugin/marketplace.json",
+      "plugins": [
+        {
+          "name": "agent-smith",
+          "sourceType": "local",
+          "path": "agent-smith",
+          "managed": true
+        }
+      ]
+    }
+  ]
 }

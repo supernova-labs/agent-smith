@@ -75,10 +75,17 @@ def normalize_marketplace_plugins(
         source = _source_value(raw)
         local_path: str | None = None
         source_type = "external"
-        if isinstance(source, str) and source.startswith("./"):
-            # All three repository marketplace formats resolve ./ sources from
-            # the repository/marketplace root, even when the manifest itself
-            # lives below .agents/plugins.
+        is_local_path = isinstance(source, str) and (
+            source.startswith("./")
+            or (
+                harness == "cursor"
+                and "://" not in source
+                and not source.startswith(("/", ".."))
+            )
+        )
+        if is_local_path:
+            # Claude and Codex require ./-prefixed local sources. Cursor's
+            # marketplace schema uses bare repository-relative directories.
             candidate = (root / source).resolve()
             try:
                 local_path = candidate.relative_to(root).as_posix()

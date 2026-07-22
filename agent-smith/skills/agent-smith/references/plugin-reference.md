@@ -103,6 +103,16 @@ Do not rely on Cursor's compatibility discovery of `.claude` or `.codex` plugin 
 
 Each catalog has its own source schema. Normalize catalog entries internally, but write them back only in their native shape.
 
+For one local plugin stored at `plugins/my-plugin`, use these native forms:
+
+| Harness | Local source |
+|---|---|
+| Claude Code | `"source": "./plugins/my-plugin"` |
+| Codex | `"source": { "source": "local", "path": "./plugins/my-plugin" }` plus installation/authentication policy and category |
+| Cursor | `"source": "plugins/my-plugin"` |
+
+Cursor marketplace sources use bare repository-relative directory names. Keep each installable plugin in its own subdirectory rather than pointing a Cursor catalog at the marketplace root. This also gives all three catalogs one unambiguous plugin boundary.
+
 ## Marketplace reconciliation
 
 For each catalog entry, derive:

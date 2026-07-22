@@ -7,7 +7,7 @@ import unittest
 from pathlib import Path
 
 
-SCRIPT_DIR = Path(__file__).parents[1] / "skills/agent-smith/scripts"
+SCRIPT_DIR = Path(__file__).parents[1] / "agent-smith/skills/agent-smith/scripts"
 sys.path.insert(0, str(SCRIPT_DIR))
 
 from inspect_repository import inspect_repository  # noqa: E402
@@ -91,6 +91,18 @@ class InspectRepositoryTests(unittest.TestCase):
         self.assertEqual(result["topology"], "marketplace")
         self.assertEqual(result["conflicts"], [])
         self.assertEqual({p["path"] for p in result["marketplacePlugins"]}, {"plugins/demo"})
+
+    def test_cursor_bare_marketplace_source_is_local(self) -> None:
+        with tempfile.TemporaryDirectory() as temp:
+            root = Path(temp)
+            (root / "demo").mkdir()
+            write_json(
+                root / ".cursor-plugin/marketplace.json",
+                {"name": "demo", "plugins": [{"name": "demo", "source": "demo"}]},
+            )
+            result = inspect_repository(root)
+        self.assertEqual(result["marketplacePlugins"][0]["path"], "demo")
+        self.assertTrue(result["marketplacePlugins"][0]["managed"])
 
     def test_marketplace_same_name_different_paths_is_conflict(self) -> None:
         with tempfile.TemporaryDirectory() as temp:
