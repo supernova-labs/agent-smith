@@ -1,0 +1,35 @@
+agent-smith/skills/agent-smith/references/format-reference.md
+  s_8d0953332ec56a::t_edceac55f2907e 44
+agent-smith/.claude-plugin/plugin.json
+  s_8d0953332ec56a::t_6dd82d923d9e5e 4
+agent-smith/.codex-plugin/plugin.json
+  s_8d0953332ec56a::t_6dd82d923d9e5e 4
+agent-smith/skills/agent-smith/references/principles.md
+  s_8d0953332ec56a::t_ac3085dcc8d9f1 58
+  s_8d0953332ec56a::t_f4618e2b223935 87
+  s_8d0953332ec56a::t_8e25726f5347d4 5-16
+CHANGELOG.md
+  s_8d0953332ec56a::t_ca3b2df43cf444 8-20
+agent-smith/skills/agent-smith/references/templates/skill.md
+  s_8d0953332ec56a::t_1b0746db32b892 16,31-33
+agent-smith/skills/agent-smith/SKILL.md
+  s_8d0953332ec56a::t_09c90d76b215c2 19,27,44,66,71-72,76-77,94,100-101,104,108,110,112,116,120,142,170
+agent-smith/.cursor-plugin/plugin.json
+  s_8d0953332ec56a::t_6dd82d923d9e5e 5
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.6.19",
+  "base_commit_sha": "07b9acd63013351063d3ad267f05eb09d84edc18",
+  "prompts": {},
+  "sessions": {
+    "s_8d0953332ec56a": {
+      "agent_id": {
+        "tool": "claude",
+        "id": "265b8ff8-76b2-45e0-a846-4364412018ec",
+        "model": "claude-fable-5"
+      },
+      "human_author": "Luis Novo <lfnovo@gmail.com>"
+    }
+  }
+}
