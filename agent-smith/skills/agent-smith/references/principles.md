@@ -2,6 +2,18 @@
 
 Apply these principles when creating, reviewing, or migrating agent capability layers.
 
+## Write for capable models
+
+Current frontier models follow instructions well enough that over-specification degrades output instead of protecting it. Write instructions accordingly:
+
+- **State intent, not rules.** Write an explicit rule only when it prevents a specific, demonstrable failure mode. Otherwise describe the outcome and let the model read the situation. "Write code that reads like the surrounding code" beats a list of formatting prohibitions.
+- **Trigger calmly.** Do not use emphasis like "CRITICAL", "You MUST", or "ALWAYS" to force activation. On current models this causes over-triggering; a specific description is sufficient.
+- **Prefer a brief principle over an enumeration.** A short statement of when something applies replaces a list of cases, and the list freezes answers the model would decide better in context.
+- **Prefer rich references over prose specs.** Scripts, test suites, schemas, and rubrics are verifiable and stay accurate; long markdown descriptions of the same behavior drift.
+- **Never instruct the model to reproduce its internal reasoning in the response.** On some models this triggers a refusal category; on all models it adds noise. If visibility matters, ask for evidence-backed conclusions instead.
+
+When reviewing an existing skill, separate instructions that compensate for weaker models (remove them) from domain knowledge and safety invariants the model cannot derive (keep those, however specific they are).
+
 ## Portable core, native edges
 
 Keep reusable workflow knowledge in an Agent Skills-compatible `SKILL.md`. Put models, tool names, lifecycle hooks, permissions, subagent formats, and distribution metadata in harness-specific adapters.
@@ -43,16 +55,7 @@ Keep the description specific enough to avoid unrelated activation.
 
 ## Minimal metadata
 
-For shared skills, prefer the Agent Skills standard fields:
-
-- `name`
-- `description`
-- `license`
-- `compatibility`
-- `metadata`
-- `allowed-tools`
-
-Use only what is needed. Put vendor-only metadata in native adapter files.
+Use only the metadata a shared skill needs, preferring the Agent Skills standard fields listed in `format-reference.md`. Put vendor-only metadata in native adapter files.
 
 ## Explicit compatibility
 
@@ -81,9 +84,7 @@ Never merge divergent candidate sources automatically.
 
 ## Progressive disclosure
 
-Keep the main `SKILL.md` focused on routing and execution. Keep it under 500 lines. Link each optional reference directly from the main skill and state when to read it.
-
-Avoid duplicating the same guidance in the main file and references.
+Keep the main `SKILL.md` focused on routing and execution; move detailed material into references loaded on demand. Every piece of guidance lives in exactly one file. Size limits and linking mechanics are in `format-reference.md`.
 
 ## Deterministic operations
 

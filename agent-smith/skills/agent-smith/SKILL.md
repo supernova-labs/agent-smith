@@ -16,7 +16,7 @@ Determine the directory containing this `SKILL.md` and call it `SKILL_ROOT`. Res
 Use these resources only when relevant:
 
 - Read `references/principles.md` before creating or reviewing components.
-- Read `references/format-reference.md` for portable skill metadata.
+- Read `references/format-reference.md` for portable skill format and metadata.
 - Read `references/harness-reference.md` before generating an adapter.
 - Read `references/repository-topologies.md` for detection, symlinks, or migration.
 - Read `references/plugin-reference.md` for plugins or marketplaces.
@@ -24,7 +24,7 @@ Use these resources only when relevant:
 
 ## 1. Inspect before deciding
 
-Find the repository that contains the working directory. Prefer the nearest Git root. If there is no Git root, use the requested directory as a new-repository candidate.
+Find the repository that contains the working directory. Prefer the nearest Git root; without one, treat the requested directory as a new-repository candidate.
 
 Run the deterministic inspector when Python is available:
 
@@ -41,19 +41,7 @@ The inspection establishes two independent properties:
 
 Also inspect the technology stack, repository instructions, naming conventions, existing components, index, symlinks, and working-tree state. Preserve unrelated user changes.
 
-### When to ask
-
-Ask the user before choosing a topology or target set when:
-
-- The directory is new or has no agent-layer evidence.
-- Only `.agents/skills` exists, so Codex and Cursor cannot be distinguished.
-- Marketplace manifests map the same plugin name to different local directories.
-- The requested change would add a harness not already detected.
-- Two plausible canonical sources contain different content.
-
-Otherwise report the inferred topology and targets in the pre-write summary and continue.
-
-Never infer a harness solely from a generic instruction file such as `AGENTS.md` or `CLAUDE.md`.
+Ask the user before choosing a topology or target set when the evidence is genuinely ambiguous: candidate canonical sources diverge, the harness cannot be determined from authoritative signals, or the change would expand beyond the detected targets. Otherwise report the inferred topology and targets in the pre-write summary and continue. Never infer a harness solely from a generic instruction file such as `AGENTS.md` or `CLAUDE.md`.
 
 ## 2. Classify the request
 
@@ -75,23 +63,18 @@ If the target component is unclear and repository inspection cannot resolve it, 
 
 - Store each canonical skill once at `.agents/skills/<skill-name>/`.
 - Let Codex and Cursor consume `.agents/skills` directly.
-- For Claude, create `.claude/skills/<skill-name>` as a relative symlink to the canonical directory.
-- If symlinks are unavailable, create a copy, record `status: copied` and `sourceHash` in the index, and validate drift.
+- For Claude, create `.claude/skills/<skill-name>` as a relative symlink to the canonical directory. If symlinks are unavailable, create a copy, record `status: copied` and `sourceHash` in the index, and validate drift.
 - Do not create redundant `.cursor/skills` or `.codex/skills` copies.
 
 ### Plugin repositories
 
-- Store each skill once under `skills/`.
-- Point `.claude-plugin/plugin.json`, `.codex-plugin/plugin.json`, and `.cursor-plugin/plugin.json` at the same skill tree according to their native schemas.
-- Keep harness-specific manifests and adapters separate.
-- Do not use symlinks for the shared plugin skill tree.
+- Store each skill once under `skills/`, without symlinks.
+- Point `.claude-plugin/plugin.json`, `.codex-plugin/plugin.json`, and `.cursor-plugin/plugin.json` at the same skill tree according to their native schemas, keeping harness-specific manifests and adapters separate.
 
 ### Marketplace repositories
 
-- Parse each native marketplace independently.
-- Match logical plugins by normalized local source directory, never by array position.
-- Aggregate only local plugins managed by the repository.
-- Report external sources as unverified and do not modify them.
+- Parse each native marketplace independently and match logical plugins by normalized local source directory, never by array position.
+- Aggregate only local plugins managed by the repository. Report external sources as unverified and do not modify them.
 - Stop when the same plugin name resolves to different local directories until the user chooses the intended mapping.
 
 ### Compatibility states
@@ -108,78 +91,33 @@ Never claim parity because files merely have similar names. Compare behavior, tr
 
 ## 4. Prepare changes
 
-Before writing, show the user:
-
-- Detected repository root, topology, and targets.
-- Canonical files to create or modify.
-- Adapters and symlinks to create.
-- Migrations, moves, replacements, or deletions.
-- Compatibility gaps and their impact.
-- Validation commands that will run.
-
-For a new repository, include the selected topology and target set explicitly. For an existing repository, call out any expansion beyond its detected targets.
+Before writing, show the user the detected repository root, topology, and targets; the canonical files, adapters, and symlinks to create or modify; any migrations, replacements, or deletions; compatibility gaps and their impact; and the validation commands that will run. For a new repository, state the selected topology and target set explicitly; for an existing one, call out any expansion beyond its detected targets.
 
 Wait for confirmation before structural writes. A confirmation that includes listed gaps changes those gaps from `unacknowledged` to `accepted` in the index.
 
 ## 5. Execute the selected flow
 
+Every flow ends the same way: update the index and validate (section 6).
+
 ### Create a skill
 
-1. Check the index and filesystem for an overlapping capability.
-2. Read `references/principles.md`, `references/format-reference.md`, and `references/templates/skill.md`.
-3. Create the skill in the topology's canonical skill root.
-4. Use only portable frontmatter for a shared skill. Put harness-only behavior in adapters or document a gap.
-5. Keep `SKILL.md` under 500 lines and place detailed material in `references/`, repeated deterministic work in `scripts/`, and output resources in `assets/`.
-6. Create project symlinks or fallback copies for required targets.
-7. Update the index and validate.
+Check the index and filesystem for an overlapping capability, then create the skill in the topology's canonical skill root following `references/principles.md`, `references/format-reference.md`, and `references/templates/skill.md`. Use only portable frontmatter for a shared skill; harness-only behavior goes in adapters or a documented gap. Create project symlinks or fallback copies for the required targets.
 
 ### Create an agent or hook
 
-1. Define the logical behavior and required capabilities.
-2. Read `references/harness-reference.md` and the matching templates under `references/templates/`.
-3. Generate a native adapter for each supported target.
-4. Preserve equivalent intent while translating model, tools, permissions, sandbox, and lifecycle fields.
-5. Record unsupported fields as explicit gaps. Do not silently discard them.
-6. Update the index and validate.
+Define the logical behavior and required capabilities, then generate a native adapter for each supported target using `references/harness-reference.md` and the matching templates. Preserve equivalent intent while translating model, tools, permissions, sandbox, and lifecycle fields. Record unsupported fields as explicit gaps; never silently discard them.
 
-### Set up a project
+### Set up a project, plugin, or marketplace
 
-1. Confirm targets because a new directory has no reliable harness evidence.
-2. Create `.agents/skills` and `.agent-smith/index.json`.
-3. Create harness directories only when an adapter requires them.
-4. If Claude is selected, create one relative symlink per skill rather than symlinking the whole `.claude/skills` directory.
-5. Optionally create the first component only if the user requested it.
-
-### Set up a plugin
-
-1. Read `references/plugin-reference.md`.
-2. Create `skills/` and one native plugin manifest per selected target.
-3. Keep identity fields aligned across manifests.
-4. Add adapter directories only for components the plugin actually contains.
-5. Create `.agent-smith/index.json` and validate every manifest.
-
-### Set up or modify a marketplace
-
-1. Read and normalize all existing marketplace manifests.
-2. Confirm the mapping when native catalogs disagree.
-3. Add each local plugin to the selected native catalogs using their required source shape.
-4. Keep remote sources untouched.
-5. Validate catalogs individually and then validate cross-catalog logical parity.
+Confirm targets for a new directory, since it carries no reliable harness evidence. Create only the directories and manifests the selected components and targets require: for projects, `.agents/skills` plus one relative symlink per Claude skill; for plugins, `skills/` plus one native manifest per target with identity fields aligned; for marketplaces, add each local plugin to the selected native catalogs in their required source shape, leaving remote sources untouched, and validate catalogs individually before checking cross-catalog parity.
 
 ### Review
 
-1. Read the target and all referenced supporting files.
-2. Evaluate focus, triggering, naming, permissions, size, portability, failure handling, and adapter parity.
-3. Report critical issues, improvements, and optional suggestions.
-4. If changes are authorized, update canonical content first, then adapters, index, and validation.
+Read the target and all referenced supporting files. Evaluate focus, triggering, naming, permissions, size, portability, failure handling, and adapter parity — and over-prescription for current models per the "Write for capable models" section of `references/principles.md`: rules without a corresponding failure mode, aggressive trigger language, enumerations a principle would replace, and show-your-reasoning instructions. Report critical issues, improvements, and optional suggestions. If changes are authorized, update canonical content first, then adapters.
 
 ### Audit
 
-1. Rebuild the component view from the filesystem rather than trusting the index.
-2. Detect duplicate sources, copied drift, broken or escaping symlinks, stale index entries, manifest conflicts, unsupported extensions, and unacknowledged gaps.
-3. Compare behavior across adapters.
-4. Separate fixable drift from legitimate accepted gaps.
-5. Report health by plugin and harness for marketplaces.
+Rebuild the component view from the filesystem rather than trusting the index. Detect duplicate sources, copied drift, broken or escaping symlinks, stale index entries, manifest conflicts, unsupported extensions, and unacknowledged gaps, comparing behavior across adapters. Separate fixable drift from legitimately accepted gaps. Report health by plugin and harness for marketplaces.
 
 ### Migrate
 
@@ -201,7 +139,7 @@ python3 "<SKILL_ROOT>/scripts/migrate_index.py" "<target>"
 
 After confirmation, add `--write`. Preserve the legacy file until the v2 index and repository validate successfully.
 
-For legacy `commands/`, convert each command into a named skill directory, preserve its intent and arguments, update external references, then validate.
+For legacy `commands/`, convert each command into a named skill directory preserving its intent and arguments, and update external references.
 
 ### Validate
 
@@ -229,10 +167,7 @@ After any change:
 ## General rules
 
 - Match the user's language.
-- Follow repository instructions and user conventions over built-in defaults.
-- Use the minimum permissions required.
+- Follow repository instructions and user conventions over built-in defaults; report conflicts before acting.
 - Keep skill content portable; isolate vendor extensions.
-- Prefer composition over duplication.
 - Do not mutate external marketplace sources.
 - Do not overwrite divergent copies or canonical candidates without explicit direction.
-- Confirm destructive actions and provide a recovery path.
