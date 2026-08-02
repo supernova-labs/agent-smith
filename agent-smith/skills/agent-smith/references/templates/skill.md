@@ -13,9 +13,7 @@ description: {{ACTION_AND_USE_CASE}} Use when {{TRIGGER_CONTEXT}}.
 
 ## Execute
 
-1. {{STEP_1}}
-2. {{STEP_2}}
-3. {{STEP_3}}
+{{WORKFLOW_INTENT_AND_KEY_DECISIONS}}
 
 ## Validate
 
@@ -30,4 +28,7 @@ description: {{ACTION_AND_USE_CASE}} Use when {{TRIGGER_CONTEXT}}.
 Keep shared frontmatter portable. Put harness-specific models, invocation controls,
 hooks, or delegation settings in native adapters. Resolve bundled files relative
 to this skill directory. Add references/, scripts/, or assets/ only when needed.
+Write for capable models: state intent and invariants instead of numbered
+micro-steps, add an explicit rule only for a real failure mode, and avoid
+aggressive trigger language such as "CRITICAL" or "You MUST".
 -->

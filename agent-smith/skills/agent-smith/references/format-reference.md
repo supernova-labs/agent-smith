@@ -41,7 +41,7 @@ Do not place harness-specific invocation instructions in the description. The de
 
 ## Body
 
-Write instructions in imperative form. Include only workflow knowledge the agent needs after the skill triggers.
+Write instructions in imperative form. Include only workflow knowledge the agent needs after the skill triggers. State intent and invariants rather than micro-steps; reserve numbered sequences for orderings that must not vary (see "Write for capable models" in `principles.md`).
 
 Recommended structure:
 

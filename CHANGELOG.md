@@ -5,6 +5,19 @@ All notable changes to the Agent Smith plugin will be documented in this file.
 Format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 Versioning follows [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [1.1.0] - 2026-08-01
+
+### Added
+
+- "Write for capable models" design principles: intent over rules, calm triggering, brief principles over enumerations, rich references over prose specs, and no show-your-reasoning instructions, following current frontier-model context-engineering guidance.
+- Over-prescription is now an explicit review criterion in the Review flow.
+
+### Changed
+
+- Rewrote `SKILL.md` flows as intent plus invariants instead of numbered checklists, consolidated the repeated index/validation closing steps, and compressed the topology "when to ask" cases into one principle.
+- Deduplicated guidance across `SKILL.md`, `principles.md`, and `format-reference.md` so each rule lives in exactly one file; `format-reference.md` owns skill format mechanics.
+- Skill template now prompts for workflow intent and key decisions rather than numbered steps.
+
 ## [1.0.1] - 2026-07-22
 
 ### Fixed
